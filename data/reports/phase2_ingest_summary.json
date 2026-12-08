@@ -1,0 +1,23 @@
+{
+  "annual_reports": {
+    "annual_reports_raw": {
+      "rows": 5558,
+      "elapsed_seconds": 94.53
+    },
+    "annual_reports_cleaned": {
+      "rows": 5558,
+      "elapsed_seconds": 72.38
+    }
+  },
+  "methodology_kb": {
+    "collection": "methodology_kb",
+    "rows": 197,
+    "elapsed_seconds": 3.24
+  },
+  "financial_metrics_dict": {
+    "collection": "financial_metrics_dict",
+    "rows": 950,
+    "elapsed_seconds": 3.38
+  },
+  "elapsed_seconds": 192.38
+}

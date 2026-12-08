@@ -1,0 +1,81 @@
+# AI-NATIVE DATA & WAREHOUSE SCHEMA INDEX
+# DuckDB path: data/warehouse/company_agent.duckdb (connect with read_only=True, memory_limit='2GB')
+# Global primary join key: stock_code (6-char zero-padded VARCHAR, e.g. '000001', '300496')
+
+duckdb_views:
+  company_master:
+    rows: 5979
+    grain: "1 row per stock_code"
+    key_cols: [stock_code, latest_short_name, full_name, aliases_json, industry_code, industry_name, fin_year_min, fin_year_max, province, city, office_lon, office_lat, reg_office_distance_km, is_reg_office_separated, has_annual_report_2019, annual_report_doc_id]
+    notes: "20 companies have has_annual_report_2019=true; 20/20 join with financials, addresses, recruitment."
+
+  company_aliases:
+    rows: 16128
+    grain: "1 row per (alias, stock_code)"
+    key_cols: [alias, alias_normalized, stock_code, latest_short_name]
+    notes: "Maps historical names (e.g. 深发展A -> 000001), full names, short names, and codes."
+
+  financials_annual:
+    rows: 95486
+    cols: 949
+    span: "1990..2025"
+    key_cols: [stock_code, report_year, "股票简称", "报表类型编码", "公告来源", "行业代码1", "行业名称1", "营业收入", "净利润", "净资产收益率A", "资产负债率", "研发费用"]
+    notes: "Filter \"报表类型编码\"='A' for consolidated statements. NEVER dump all 949 cols into LLM prompt; retrieve target cols via financial_metrics_dict first."
+
+  financials_quarterly:
+    rows: 405867
+    cols: 836
+    span: "1990-12-31..2026-03-31"
+    key_cols: [stock_code, report_year, report_date, "股票简称", "报表类型编码"]
+    notes: "Same wide-table Schema-Aware RAG rule applies."
+
+  financial_metrics_dict:
+    rows: 950
+    key_cols: [column_name, csmar_code, category, description, in_annual, in_quarterly, non_null_rate_annual]
+    notes: "808/950 have official CSMAR formulas/definitions; also saved as JSONL for embedding."
+
+  company_addresses:
+    rows: 74353
+    span: "2000..2025"
+    key_cols: [stock_code, stock_name, stat_date, stat_year, reg_address, office_address, office_lon, office_lat, reg_lon, reg_lat, province, city, reg_office_distance_km, is_reg_office_separated]
+    notes: "is_reg_office_separated=true when Haversine distance > 10km."
+
+  recruitment_postings:
+    rows: 8996141
+    span: "2014..2026 (Hive partitioned by year=YYYY)"
+    key_cols: [stock_code, stock_short_name, company_name, relation_type, industry_name, publish_year, publish_date, job_title, work_city, monthly_salary_mid, is_valid_monthly_salary, edu_level_norm, is_rd_role, is_ai_digital_role, job_description]
+    notes: "1,640,338 watermarks stripped. Use recruitment_company_year for fast company-year metrics (4ms); query recruitment_postings only for fine-grained JD/city/title filters (~21ms per company). Always filter is_valid_monthly_salary=true for salary stats."
+
+  recruitment_company_year:
+    rows: 103213
+    grain: "(stock_code, publish_year, relation_type)"
+    key_cols: [stock_code, publish_year, relation_type, total_postings, rd_postings, rd_ratio, ai_digital_postings, ai_digital_ratio, bachelor_plus_ratio, avg_monthly_salary, median_monthly_salary, distinct_work_cities, top_work_city]
+    notes: "Preferred hot table for Text-to-SQL (~4ms query latency)."
+
+  recruitment_industry_year:
+    rows: 942
+    grain: "(industry_name, publish_year)"
+    key_cols: [industry_name, publish_year, total_postings, active_companies, rd_ratio, ai_digital_ratio, avg_monthly_salary, median_monthly_salary]
+    notes: "Peer benchmarking table."
+
+unstructured_sources:
+  annual_reports_20:
+    path: dataset/annual_reports_20/
+    scope: "20 A-share companies, 2019 full annual reports (4,187 pages, 5,558 pre-split chunks)"
+    eval_files_DO_NOT_INDEX: [evaluation_seed.jsonl (10 items), questions.jsonl (57 items)]
+    known_quirks: "Plain text chunks have broken tables & Chinese intra-word spaces (56% of chunks); 5-step cleaner doubles Sparse R@1 (20%->40%)."
+
+  methodology_kb:
+    path: data/knowledge/methodology/
+    manifest: data/knowledge/methodology/manifest.jsonl
+    docs: "8 total (3 top-journal empirical PDFs = 51 pages + 5 curated Markdown business analysis frameworks)"
+
+milvus_collections:
+  uri: "data/vector_store/company_agent_milvus.db (Milvus Lite 3.2.2; call load_collection() on fresh process!)"
+  vectors: "dense_vector (1024-dim FLOAT_VECTOR, FLAT/IP) + sparse_vector (SPARSE_FLOAT_VECTOR, SPARSE_INVERTED_INDEX/IP)"
+  pymilvus_3_quirk: "search() hit dict uses actual PK field name ('chunk_id'/'metric_id'), NOT literal 'id'!"
+  collections:
+    annual_reports_raw: "5,558 rows (raw text encoded; ablation baseline)"
+    annual_reports_cleaned: "5,558 rows (5-step cleaned text encoded; verbatim raw text stored for citation display)"
+    methodology_kb: "197 rows (3 empirical papers + 5 business analysis frameworks)"
+    financial_metrics_dict: "950 rows (CSMAR 949-col annual/quarterly metric definitions; decompose multi-metric queries before lookup!)"

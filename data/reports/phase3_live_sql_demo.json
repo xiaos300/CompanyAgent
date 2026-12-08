@@ -1,0 +1,145 @@
+[
+  {
+    "question": "查询中科创达2019年至2024年的营业收入、净利润、研发费用、净资产收益率和资产负债率。",
+    "success": true,
+    "attempts": 1,
+    "row_count": 6,
+    "latency_ms": 10601.7,
+    "sql": "SELECT\n    report_year,\n    ROUND(\"营业收入\", 4) AS \"营业收入\",\n    ROUND(\"净利润\", 4) AS \"净利润\",\n    ROUND(\"研发费用\", 4) AS \"研发费用\",\n    ROUND(\"净资产收益率A\", 4) AS \"净资产收益率A\",\n    ROUND(\"资产负债率\", 4) AS \"资产负债率\"\nFROM financials_annual\nWHERE stock_code = '300496'\n  AND report_year BETWEEN 2019 AND 2024\n  AND (\"报表类型编码\" = 'A' OR \"报表类型编码\" IS NULL)\nORDER BY report_year\nLIMIT 100",
+    "sample_rows": [
+      {
+        "report_year": 2019,
+        "营业收入": 1826858644.65,
+        "净利润": 237048864.33,
+        "研发费用": 280714540.25,
+        "净资产收益率A": 0.124,
+        "资产负债率": 0.3041
+      },
+      {
+        "report_year": 2020,
+        "营业收入": 2627883627.26,
+        "净利润": 449742042.07,
+        "研发费用": 402661749.8,
+        "净资产收益率A": 0.1025,
+        "资产负债率": 0.2106
+      },
+      {
+        "report_year": 2021,
+        "营业收入": 4126742466.54,
+        "净利润": 630176390.68,
+        "研发费用": 512835904.05,
+        "净资产收益率A": 0.1247,
+        "资产负债率": 0.2731
+      },
+      {
+        "report_year": 2022,
+        "营业收入": 5445453628.5,
+        "净利润": 724810398.84,
+        "研发费用": 846767493.23,
+        "净资产收益率A": 0.0848,
+        "资产负债率": 0.1316
+      },
+      {
+        "report_year": 2023,
+        "营业收入": 5242234178.4,
+        "净利润": 394707571.96,
+        "研发费用": 950638329.94,
+        "净资产收益率A": 0.0488,
+        "资产负债率": 0.1487
+      }
+    ],
+    "error_history": []
+  },
+  {
+    "question": "对比中科创达与同花顺2019年至2024年每年的总招聘岗位数、研发岗位占比和有效平均月薪。",
+    "success": true,
+    "attempts": 1,
+    "row_count": 12,
+    "latency_ms": 2214.36,
+    "sql": "WITH recruit AS (\n    SELECT\n        stock_code,\n        publish_year,\n        SUM(total_postings) AS total_postings,\n        SUM(rd_postings) AS rd_postings,\n        SUM(valid_salary_postings) AS valid_salary_postings,\n        SUM(avg_monthly_salary * valid_salary_postings) AS salary_weighted_sum\n    FROM recruitment_company_year\n    WHERE stock_code IN ('300496', '300033')\n      AND publish_year BETWEEN 2019 AND 2024\n    GROUP BY stock_code, publish_year\n)\nSELECT\n    stock_code,\n    publish_year,\n    total_postings,\n    ROUND(rd_postings / NULLIF(total_postings, 0), 4) AS rd_ratio,\n    ROUND(salary_weighted_sum / NULLIF(valid_salary_postings, 0), 2) AS avg_monthly_salary\nFROM recruit\nORDER BY stock_code, publish_year\nLIMIT 100",
+    "sample_rows": [
+      {
+        "stock_code": "300033",
+        "publish_year": 2019,
+        "total_postings": 665,
+        "rd_ratio": 0.5699,
+        "avg_monthly_salary": 17094.81
+      },
+      {
+        "stock_code": "300033",
+        "publish_year": 2020,
+        "total_postings": 930,
+        "rd_ratio": 0.6172,
+        "avg_monthly_salary": 19603.08
+      },
+      {
+        "stock_code": "300033",
+        "publish_year": 2021,
+        "total_postings": 577,
+        "rd_ratio": 0.5615,
+        "avg_monthly_salary": 22726.25
+      },
+      {
+        "stock_code": "300033",
+        "publish_year": 2022,
+        "total_postings": 48,
+        "rd_ratio": 0.3542,
+        "avg_monthly_salary": 15902.17
+      },
+      {
+        "stock_code": "300033",
+        "publish_year": 2023,
+        "total_postings": 146,
+        "rd_ratio": 0.5753,
+        "avg_monthly_salary": 36789.66
+      }
+    ],
+    "error_history": []
+  },
+  {
+    "question": "找出广东省内注册地与办公地分离距离最远的前5家上市公司，列出简称、城市、行业和距离公里数。",
+    "success": true,
+    "attempts": 1,
+    "row_count": 5,
+    "latency_ms": 2512.2,
+    "sql": "SELECT\n    stock_code,\n    latest_short_name,\n    city,\n    industry_name,\n    ROUND(reg_office_distance_km, 2) AS distance_km\nFROM company_master\nWHERE province = '广东省'\n  AND reg_office_distance_km IS NOT NULL\nORDER BY reg_office_distance_km DESC\nLIMIT 5",
+    "sample_rows": [
+      {
+        "stock_code": "000976",
+        "latest_short_name": "华铁股份",
+        "city": "开平市",
+        "industry_name": "铁路、船舶、航空航天和其他运输设备制造业",
+        "distance_km": 1988.27
+      },
+      {
+        "stock_code": "000034",
+        "latest_short_name": "神州数码",
+        "city": "深圳市",
+        "industry_name": "批发业",
+        "distance_km": 1960.47
+      },
+      {
+        "stock_code": "600030",
+        "latest_short_name": "中信证券",
+        "city": "深圳市",
+        "industry_name": "资本市场服务",
+        "distance_km": 1949.86
+      },
+      {
+        "stock_code": "000031",
+        "latest_short_name": "大悦城",
+        "city": "深圳市",
+        "industry_name": "房地产业",
+        "distance_km": 1945.4
+      },
+      {
+        "stock_code": "002359",
+        "latest_short_name": "*ST 北讯",
+        "city": "深圳市",
+        "industry_name": "电信、广播电视和卫星传输服务",
+        "distance_km": 1932.32
+      }
+    ],
+    "error_history": []
+  }
+]

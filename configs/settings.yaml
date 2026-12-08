@@ -1,0 +1,86 @@
+project:
+  name: "CompanyAgent"
+  positioning: "企业智能分析与商业决策辅助多源异构 Agentic RAG 系统"
+  version: "0.1.0"
+
+paths:
+  raw_dataset_dir: "dataset"
+  annual_reports_dir: "dataset/annual_reports_20"
+  financials_dir: "dataset/上市公司指标大数据"
+  addresses_dir: "dataset/上市公司地址大数据"
+  recruitment_dir: "dataset/上市公司招聘大数据"
+  processed_dir: "data/processed"
+  warehouse_path: "data/warehouse/company_agent.duckdb"
+  vector_store_dir: "data/vector_store"
+  methodology_dir: "data/knowledge/methodology"
+  reports_dir: "data/reports"
+  tmp_dir: "data/tmp"
+
+milvus:
+  uri: "data/vector_store/company_agent_milvus.db" # 本地 Milvus Lite 单文件，亦可无缝改为 http://localhost:19530
+  token: ""
+  dense_dim: 1024
+  collections:
+    annual_reports_raw: "annual_reports_raw"
+    annual_reports_cleaned: "annual_reports_cleaned"
+    methodology_kb: "methodology_kb"
+    financial_metrics_dict: "financial_metrics_dict"
+
+duckdb:
+  memory_limit: "2GB"
+  threads: 4
+  temp_directory: "data/tmp/duckdb_spill"
+
+llm:
+  default_provider: "deepseek"
+  temperature: 0.1
+  max_tokens: 4096
+  timeout_seconds: 120
+  providers:
+    deepseek:
+      base_url: "https://api.deepseek.com/v1"
+      model: "deepseek-chat"
+      reasoner_model: "deepseek-reasoner"
+      api_key_env: "DEEPSEEK_API_KEY"
+    openai:
+      base_url: "https://api.openai.com/v1"
+      model: "gpt-4o-mini"
+      api_key_env: "OPENAI_API_KEY"
+    qwen:
+      base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+      model: "qwen-plus"
+      api_key_env: "QWEN_API_KEY"
+    siliconflow:
+      base_url: "https://api.siliconflow.cn/v1"
+      model: "deepseek-ai/DeepSeek-V3"
+      api_key_env: "SILICONFLOW_API_KEY"
+    ollama:
+      base_url: "http://localhost:11434/v1"
+      model: "qwen2.5:7b"
+      api_key_env: "OLLAMA_API_KEY"
+
+embedding:
+  backend: "local" # local | api
+  local:
+    model_name: "BAAI/bge-m3"
+    device: "cuda" # cuda | cpu | auto
+    batch_size: 32
+    normalize_embeddings: true
+  api:
+    provider: "siliconflow"
+    model_name: "BAAI/bge-m3"
+    base_url: "https://api.siliconflow.cn/v1"
+    api_key_env: "SILICONFLOW_API_KEY"
+
+reranker:
+  backend: "local" # local | api | disabled
+  local:
+    model_name: "BAAI/bge-reranker-v2-m3"
+    device: "cuda" # cuda | cpu | auto
+    use_fp16: true
+    batch_size: 16
+  api:
+    provider: "siliconflow"
+    model_name: "BAAI/bge-reranker-v2-m3"
+    base_url: "https://api.siliconflow.cn/v1"
+    api_key_env: "SILICONFLOW_API_KEY"

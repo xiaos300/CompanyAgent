@@ -1,0 +1,17 @@
+{
+  "warehouse": {
+    "warehouse_path": "/home/pc-9700x/projects/CompanyAgent/data/warehouse/company_agent.duckdb",
+    "views": {
+      "financials_annual": 95486,
+      "financials_quarterly": 405867,
+      "financial_metrics_dict": 950,
+      "company_addresses": 74353,
+      "company_master": 5979,
+      "company_aliases": 16128,
+      "recruitment_postings": 8996141,
+      "recruitment_company_year": 103213,
+      "recruitment_industry_year": 942
+    }
+  },
+  "elapsed_seconds": 0.18
+}

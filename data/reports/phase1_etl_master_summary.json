@@ -1,0 +1,9 @@
+{
+  "master": {
+    "company_master_parquet": "/home/pc-9700x/projects/CompanyAgent/data/processed/master/company_master.parquet",
+    "company_aliases_parquet": "/home/pc-9700x/projects/CompanyAgent/data/processed/master/company_aliases.parquet",
+    "unique_companies": 5979,
+    "total_aliases": 16128
+  },
+  "elapsed_seconds": 0.21
+}

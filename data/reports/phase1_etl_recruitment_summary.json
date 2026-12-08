@@ -1,0 +1,124 @@
+{
+  "recruitment": {
+    "yearly": [
+      {
+        "year": 2014,
+        "rows": 32,
+        "parquet_mb": 0.02,
+        "skipped": true
+      },
+      {
+        "year": 2015,
+        "rows": 73,
+        "parquet_mb": 0.03,
+        "skipped": true
+      },
+      {
+        "year": 2016,
+        "rows": 707713,
+        "unique_stocks": 4962,
+        "watermarks_cleaned": 120872,
+        "rd_rows": 189346,
+        "ai_rows": 37478,
+        "parquet_mb": 146.93
+      },
+      {
+        "year": 2017,
+        "rows": 2144644,
+        "unique_stocks": 5207,
+        "watermarks_cleaned": 377069,
+        "rd_rows": 585702,
+        "ai_rows": 145950,
+        "parquet_mb": 494.11
+      },
+      {
+        "year": 2018,
+        "rows": 1584083,
+        "unique_stocks": 5198,
+        "watermarks_cleaned": 292602,
+        "rd_rows": 461187,
+        "ai_rows": 149293,
+        "parquet_mb": 414.7
+      },
+      {
+        "year": 2019,
+        "rows": 704761,
+        "unique_stocks": 4948,
+        "watermarks_cleaned": 132264,
+        "rd_rows": 270387,
+        "ai_rows": 94069,
+        "parquet_mb": 205.87
+      },
+      {
+        "year": 2020,
+        "rows": 858405,
+        "unique_stocks": 5030,
+        "watermarks_cleaned": 161242,
+        "rd_rows": 315606,
+        "ai_rows": 114062,
+        "parquet_mb": 243.56
+      },
+      {
+        "year": 2021,
+        "rows": 992789,
+        "unique_stocks": 5326,
+        "watermarks_cleaned": 183383,
+        "rd_rows": 306036,
+        "ai_rows": 103956,
+        "parquet_mb": 277.28
+      },
+      {
+        "year": 2022,
+        "rows": 356114,
+        "unique_stocks": 4144,
+        "watermarks_cleaned": 66126,
+        "rd_rows": 101750,
+        "ai_rows": 28199,
+        "parquet_mb": 104.01
+      },
+      {
+        "year": 2023,
+        "rows": 247937,
+        "unique_stocks": 4732,
+        "watermarks_cleaned": 45988,
+        "rd_rows": 88429,
+        "ai_rows": 33070,
+        "parquet_mb": 76.64
+      },
+      {
+        "year": 2024,
+        "rows": 662161,
+        "unique_stocks": 4888,
+        "watermarks_cleaned": 122938,
+        "rd_rows": 218559,
+        "ai_rows": 64614,
+        "parquet_mb": 159.6
+      },
+      {
+        "year": 2025,
+        "rows": 643827,
+        "unique_stocks": 5050,
+        "watermarks_cleaned": 120240,
+        "rd_rows": 232293,
+        "ai_rows": 78698,
+        "parquet_mb": 151.62
+      },
+      {
+        "year": 2026,
+        "rows": 93602,
+        "unique_stocks": 3546,
+        "watermarks_cleaned": 17600,
+        "rd_rows": 38500,
+        "ai_rows": 13214,
+        "parquet_mb": 25.12
+      }
+    ],
+    "aggregates": {
+      "company_year_parquet": "/home/pc-9700x/projects/CompanyAgent/data/processed/recruitment/recruitment_company_year.parquet",
+      "company_year_rows": 103213,
+      "industry_year_parquet": "/home/pc-9700x/projects/CompanyAgent/data/processed/recruitment/recruitment_industry_year.parquet",
+      "industry_year_rows": 942
+    }
+  },
+  "elapsed_seconds": 58.82
+}

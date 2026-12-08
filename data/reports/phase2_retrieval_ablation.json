@@ -1,0 +1,122 @@
+[
+  {
+    "experiment": "Global: Raw + Dense",
+    "version": "raw",
+    "mode": "dense",
+    "use_rerank": false,
+    "use_stock_filter": false,
+    "recall_at_1": 0.6,
+    "recall_at_3": 0.8,
+    "recall_at_5": 1.0,
+    "mrr_at_5": 0.75,
+    "avg_latency_ms": 1389.66
+  },
+  {
+    "experiment": "Global: Raw + Sparse",
+    "version": "raw",
+    "mode": "sparse",
+    "use_rerank": false,
+    "use_stock_filter": false,
+    "recall_at_1": 0.2,
+    "recall_at_3": 0.6,
+    "recall_at_5": 0.7,
+    "mrr_at_5": 0.3867,
+    "avg_latency_ms": 118.68
+  },
+  {
+    "experiment": "Global: Raw + Hybrid(RRF)",
+    "version": "raw",
+    "mode": "hybrid",
+    "use_rerank": false,
+    "use_stock_filter": false,
+    "recall_at_1": 0.6,
+    "recall_at_3": 0.8,
+    "recall_at_5": 0.9,
+    "mrr_at_5": 0.7083,
+    "avg_latency_ms": 49.08
+  },
+  {
+    "experiment": "Global: Cleaned + Dense",
+    "version": "cleaned",
+    "mode": "dense",
+    "use_rerank": false,
+    "use_stock_filter": false,
+    "recall_at_1": 0.6,
+    "recall_at_3": 0.8,
+    "recall_at_5": 1.0,
+    "mrr_at_5": 0.74,
+    "avg_latency_ms": 128.42
+  },
+  {
+    "experiment": "Global: Cleaned + Sparse",
+    "version": "cleaned",
+    "mode": "sparse",
+    "use_rerank": false,
+    "use_stock_filter": false,
+    "recall_at_1": 0.4,
+    "recall_at_3": 0.5,
+    "recall_at_5": 0.6,
+    "mrr_at_5": 0.47,
+    "avg_latency_ms": 82.78
+  },
+  {
+    "experiment": "Global: Cleaned + Hybrid(RRF)",
+    "version": "cleaned",
+    "mode": "hybrid",
+    "use_rerank": false,
+    "use_stock_filter": false,
+    "recall_at_1": 0.5,
+    "recall_at_3": 0.7,
+    "recall_at_5": 0.9,
+    "mrr_at_5": 0.645,
+    "avg_latency_ms": 41.72
+  },
+  {
+    "experiment": "Global: Cleaned + Hybrid + Rerank",
+    "version": "cleaned",
+    "mode": "hybrid",
+    "use_rerank": true,
+    "use_stock_filter": false,
+    "recall_at_1": 0.9,
+    "recall_at_3": 1.0,
+    "recall_at_5": 1.0,
+    "mrr_at_5": 0.9333,
+    "avg_latency_ms": 360.65
+  },
+  {
+    "experiment": "Filtered: Cleaned + Dense",
+    "version": "cleaned",
+    "mode": "dense",
+    "use_rerank": false,
+    "use_stock_filter": true,
+    "recall_at_1": 0.6,
+    "recall_at_3": 0.8,
+    "recall_at_5": 1.0,
+    "mrr_at_5": 0.74,
+    "avg_latency_ms": 17.11
+  },
+  {
+    "experiment": "Filtered: Cleaned + Hybrid(RRF)",
+    "version": "cleaned",
+    "mode": "hybrid",
+    "use_rerank": false,
+    "use_stock_filter": true,
+    "recall_at_1": 0.5,
+    "recall_at_3": 0.7,
+    "recall_at_5": 0.9,
+    "mrr_at_5": 0.645,
+    "avg_latency_ms": 15.72
+  },
+  {
+    "experiment": "Filtered: Cleaned + Hybrid + Rerank",
+    "version": "cleaned",
+    "mode": "hybrid",
+    "use_rerank": true,
+    "use_stock_filter": true,
+    "recall_at_1": 0.9,
+    "recall_at_3": 1.0,
+    "recall_at_5": 1.0,
+    "mrr_at_5": 0.9333,
+    "avg_latency_ms": 267.47
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "addresses": {
+    "addresses_parquet": "/home/pc-9700x/projects/CompanyAgent/data/processed/addresses/company_addresses.parquet",
+    "rows": 74353
+  },
+  "elapsed_seconds": 2.43
+}

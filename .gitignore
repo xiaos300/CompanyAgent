@@ -1,0 +1,30 @@
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# Raw & large generated data artifacts
+dataset/
+data/processed/
+data/warehouse/
+data/tmp/
+data/vector_store/
+data/state/
+data/knowledge/methodology/papers/
+data/knowledge/methodology/extracted_papers/
+
+# Local AI skill packs & editor caches
+.claude/
+.agents/skills/
+
+# OS & IDE
+.DS_Store
+.vscode/
+.idea/
+*.log

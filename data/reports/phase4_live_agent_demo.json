@@ -1,0 +1,255 @@
+[
+  {
+    "question": "请根据江化微（603078）2019年年报，简要介绍报告期内公司主要销售客户的客户集中度情况。",
+    "query_type": "simple_lookup",
+    "resolved_companies": [
+      {
+        "stock_code": "603078",
+        "short_name": "江化微",
+        "full_name": "江阴江化微电子材料股份有限公司",
+        "industry": "化学原料和化学制品制造业",
+        "region": "江苏省-江阴市",
+        "fin_years": "2014-2025",
+        "has_annual_report_2019": true,
+        "matched_alias": "603078"
+      }
+    ],
+    "plan": {
+      "query_type": "simple_lookup",
+      "use_methodology_rag": false,
+      "methodology_query": "",
+      "use_annual_report_rag": true,
+      "annual_report_query": "2019年年报 主要销售客户 客户集中度 前五名客户销售额 占年度销售总额比例",
+      "use_recruitment_tool": false,
+      "use_spatial_tool": false,
+      "use_text_to_sql": false,
+      "sql_question": "",
+      "needs_calculation": false,
+      "start_year": 2019,
+      "end_year": 2019,
+      "reasoning": "问题仅询问2019年年报中客户集中度文字披露，属单一年报章节检索，无需方法论、招聘、空间或财务面板SQL。"
+    },
+    "sql_executed": null,
+    "calc_results": [],
+    "retry_count": 0,
+    "citations": [
+      "江化微 2019年年报 PDF第18页",
+      "江化微 2019年年报 PDF第17页",
+      "江化微 2019年年报 PDF第7页",
+      "江化微 2019年年报 PDF第16页",
+      "江化微 2019年年报 PDF第4页"
+    ],
+    "trace": [
+      {
+        "node": "understand_and_plan",
+        "latency_ms": 1736.2,
+        "companies_found": [
+          "江化微(603078)"
+        ],
+        "query_type": "simple_lookup",
+        "active_tools": [
+          "annual_report_rag"
+        ],
+        "reasoning": "问题仅询问2019年年报中客户集中度文字披露，属单一年报章节检索，无需方法论、招聘、空间或财务面板SQL。"
+      },
+      {
+        "node": "execute_tools",
+        "latency_ms": 5181.24,
+        "executed": [
+          "annual_report_rag(5 chunks)"
+        ]
+      },
+      {
+        "node": "grade_and_verify",
+        "latency_ms": 0.74,
+        "fast_path": true,
+        "is_sufficient": true,
+        "top_ar_score": 0.9893,
+        "calcs_run": 0
+      },
+      {
+        "node": "synthesize_report",
+        "latency_ms": 1214.26,
+        "answer_chars": 276,
+        "tokens": 2940
+      }
+    ],
+    "total_tokens": 3982,
+    "latency_ms": 8239.98,
+    "answer": "报告期内，江化微前五名客户销售额合计 **20,331.43万元**，占年度销售总额的 **41.47%**；其中前五名客户中关联方销售额为 **0万元**，占年度销售总额的 **0%**。整体来看，公司客户集中度处于中等偏上水平，前五大客户贡献了约四成营业收入，且不存在关联方销售依赖。[来源: 江化微 2019年年报 PDF第18页]\n\n补充背景：2019年公司实现营业收入 49,042.95万元，同比增长 27.82%[来源: 江化微 2019年年报 PDF第16页]，据此可印证前五名客户销售额占比 41.47% 的口径与全年营收规模相匹配。"
+  },
+  {
+    "question": "请结合商业分析方法论、2019年年报业务披露、2019-2024年财务表现（营收/净利润/研发费用/ROE）、研发与AI人才招聘趋势以及空间区域布局，全面评估中科创达（300496）的创新扩张质量，精确计算2019至2024年营业收入复合年均增长率(CAGR)，并给出面向商务合作方的决策建议。",
+    "query_type": "deep_decision",
+    "resolved_companies": [
+      {
+        "stock_code": "300496",
+        "short_name": "中科创达",
+        "full_name": "中科创达软件股份有限公司",
+        "industry": "软件和信息技术服务业",
+        "region": "北京市-北京市",
+        "fin_years": "2012-2025",
+        "has_annual_report_2019": true,
+        "matched_alias": "300496"
+      }
+    ],
+    "plan": {
+      "query_type": "deep_decision",
+      "use_methodology_rag": true,
+      "methodology_query": "创新扩张质量评估 研发转化 杜邦分析 人才与区域生态 商业决策建议",
+      "use_annual_report_rag": true,
+      "annual_report_query": "2019年报 业务模式 客户与供应商 研发投入 管理层讨论与分析 重要事项",
+      "use_recruitment_tool": true,
+      "use_spatial_tool": true,
+      "use_text_to_sql": true,
+      "sql_question": "查询中科创达（300496）2019年至2024年各年度的营业收入、净利润、研发费用、ROE，并计算2019-2024年营业收入复合年均增长率(CAGR)",
+      "needs_calculation": true,
+      "start_year": 2019,
+      "end_year": 2024,
+      "reasoning": "问题要求全面评估创新扩张质量，需综合方法论、年报文本、财务面板、招聘与空间数据，并计算CAGR，故启用全部工具。"
+    },
+    "sql_executed": "WITH fin AS (\n    SELECT\n        report_year,\n        \"营业收入\" AS revenue,\n        \"净利润\" AS net_profit,\n        \"研发费用\" AS rd_expense,\n        \"净资产收益率（ROE）C\" AS roe_c\n    FROM financials_annual\n    WHERE stock_code = '300496'\n      AND (\"报表类型编码\" = 'A' OR \"报表类型编码\" IS NULL)\n      AND report_year BETWEEN 2019 AND 2024\n),\ncagr AS (\n    SELECT\n        ROUND(\n            (POWER(\n                MAX(CASE WHEN report_year = 2024 THEN revenue END)\n                / NULLIF(MAX(CASE WHEN report_year = 2019 THEN revenue END), 0),\n                1.0 / 5\n            ) - 1) * 100,\n            4\n        ) AS revenue_cagr_pct\n    FROM fin\n)\nSELECT\n    f.report_year,\n    ROUND(f.revenue, 4) AS revenue,\n    ROUND(f.net_profit, 4) AS net_profit,\n    ROUND(f.rd_expense, 4) AS rd_expense,\n    ROUND(f.roe_c, 4) AS roe_c,\n    c.revenue_cagr_pct\nFROM fin f\nCROSS JOIN cagr c\nORDER BY f.report_year\nLIMIT 100",
+    "calc_results": [
+      {
+        "label": "2019-2024营业收入CAGR",
+        "expression": "cagr(start_val, end_val, periods, pct=True, digits=2)",
+        "variables": {
+          "start_val": 1826858644.65,
+          "end_val": 5384636492.15,
+          "periods": 5
+        },
+        "success": true,
+        "value": 24.13,
+        "formatted": "24.13",
+        "error": null
+      },
+      {
+        "label": "2024年研发费用率",
+        "expression": "ratio_pct(rd_expense, revenue, digits=2)",
+        "variables": {
+          "rd_expense": 1028163007.21,
+          "revenue": 5384636492.15
+        },
+        "success": true,
+        "value": 19.09,
+        "formatted": "19.09",
+        "error": null
+      },
+      {
+        "label": "2019年研发费用率",
+        "expression": "ratio_pct(rd_expense, revenue, digits=2)",
+        "variables": {
+          "rd_expense": 280714540.25,
+          "revenue": 1826858644.65
+        },
+        "success": true,
+        "value": 15.37,
+        "formatted": "15.37",
+        "error": null
+      },
+      {
+        "label": "2024年净利润率",
+        "expression": "ratio_pct(net_profit, revenue, digits=2)",
+        "variables": {
+          "net_profit": 402564667.9,
+          "revenue": 5384636492.15
+        },
+        "success": true,
+        "value": 7.48,
+        "formatted": "7.48",
+        "error": null
+      },
+      {
+        "label": "2019年净利润率",
+        "expression": "ratio_pct(net_profit, revenue, digits=2)",
+        "variables": {
+          "net_profit": 237048864.33,
+          "revenue": 1826858644.65
+        },
+        "success": true,
+        "value": 12.98,
+        "formatted": "12.98",
+        "error": null
+      },
+      {
+        "label": "2024年营收较2019年增长倍数",
+        "expression": "safe_div(end_rev, start_rev, pct=False, digits=2)",
+        "variables": {
+          "end_rev": 5384636492.15,
+          "start_rev": 1826858644.65
+        },
+        "success": true,
+        "value": 2.95,
+        "formatted": "2.95",
+        "error": null
+      }
+    ],
+    "retry_count": 0,
+    "citations": [
+      "商业分析框架《企业人才战略、组织扩张与创新转化分析框架》",
+      "商业分析框架《企业空间布局、总部-办公分离与区域生态分析框架》",
+      "商业分析框架《企业财务健康度与杜邦盈利拆解分析框架》",
+      "中科创达 2019年年报 PDF第30页",
+      "中科创达 2019年年报 PDF第10页",
+      "中科创达 2019年年报 PDF第20页",
+      "中科创达 2019年年报 PDF第3页",
+      "中科创达 2019年年报 PDF第16页",
+      "DuckDB(recruitment_company_year / recruitment_industry_year / recruitment_postings, stock_code='300496', 2019-2024)",
+      "DuckDB(company_addresses / company_master, stock_code='300496')",
+      "DuckDB SQL (6 rows, attempts=1)",
+      "Python AST安全计算沙箱(2019-2024营业收入CAGR=24.13)",
+      "Python AST安全计算沙箱(2024年研发费用率=19.09)",
+      "Python AST安全计算沙箱(2019年研发费用率=15.37)",
+      "Python AST安全计算沙箱(2024年净利润率=7.48)",
+      "Python AST安全计算沙箱(2019年净利润率=12.98)",
+      "Python AST安全计算沙箱(2024年营收较2019年增长倍数=2.95)"
+    ],
+    "trace": [
+      {
+        "node": "understand_and_plan",
+        "latency_ms": 1387.91,
+        "companies_found": [
+          "中科创达(300496)"
+        ],
+        "query_type": "deep_decision",
+        "active_tools": [
+          "methodology_rag",
+          "annual_report_rag",
+          "recruitment_tool",
+          "spatial_tool",
+          "text_to_sql"
+        ],
+        "reasoning": "问题要求全面评估创新扩张质量，需综合方法论、年报文本、财务面板、招聘与空间数据，并计算CAGR，故启用全部工具。"
+      },
+      {
+        "node": "execute_tools",
+        "latency_ms": 3971.09,
+        "executed": [
+          "methodology_rag(3 docs)",
+          "annual_report_rag(5 chunks)",
+          "recruitment_tool(1 companies)",
+          "spatial_tool(1 companies)",
+          "text_to_sql(ok=True, rows=6, tries=1)"
+        ]
+      },
+      {
+        "node": "grade_and_verify",
+        "latency_ms": 2426.46,
+        "fast_path": false,
+        "is_sufficient": true,
+        "confidence": 0.9,
+        "calcs_run": 6,
+        "missing_info": ""
+      },
+      {
+        "node": "synthesize_report",
+        "latency_ms": 11385.23,
+        "answer_chars": 5704,
+        "tokens": 10711
+      }
+    ],
+    "total_tokens": 15200,
+    "latency_ms": 19174.85,
+    "answer": "# 中科创达（300496）创新扩张质量全面评估与商务合作决策建议\n\n## 一、核心结论摘要\n\n**中科创达在2019–2024年实现了\"高质量规模扩张\"，但盈利质量在2022年后出现明显承压，呈现\"营收稳增、研发加码、利润与ROE双降\"的典型成长股转型特征。** 具体而言：\n\n- **规模扩张稳健**：2019–2024年营业收入从18.27亿元增至53.85亿元，**复合年均增长率（CAGR）为24.13%**（沙箱精确计算），五年营收增长约2.95倍 [来源: Python沙箱计算 / DuckDB financials_annual]。\n- **创新投入持续加码**：研发费用率从2019年的15.37%升至2024年的19.09%，研发费用绝对额从2.81亿元增至10.28亿元 [来源: Python沙箱计算 / DuckDB financials_annual]。\n- **盈利质量承压**：净利润率从2019年的12.98%降至2024年的7.48%，ROE从13.46%大幅下滑至4.06% [来源: Python沙箱计算 / DuckDB financials_annual]。\n- **人才结构领先行业**：研发岗招聘占比长期维持在80%以上，显著高于行业均值（约48%–63%），AI/数字化岗位占比在2023年达33.52% [来源: DuckDB recruitment_company_year / recruitment_industry_year]。\n- **空间布局\"总部集中+异地研发中心\"双轮驱动**：总部北京，异地研发重镇为上海、南京、西安、成都、深圳等 [来源: DuckDB company_addresses / recruitment_postings]。\n\n**综合判断：创新扩张\"量\"的维度优秀，\"质\"的维度（利润转化效率）需警惕，属于\"以研发换未来\"的战略性扩张阶段。**\n\n---\n\n## 二、多维定量与定性证据\n\n### 2.1 财务表现：营收高增 vs 利润与ROE下滑的\"剪刀差\"\n\n| 年份 | 营业收入（亿元） | 净利润（亿元） | 研发费用（亿元） | 研发费用率 | 净利润率 | ROE(C) |\n|------|----------------|--------------|----------------|-----------|---------|--------|\n| 2019 | 18.27 | 2.37 | 2.81 | 15.37% | 12.98% | 13.46% |\n| 2020 | 26.28 | 4.50 | 4.03 | — | — | 14.15% |\n| 2021 | 41.27 | 6.30 | 5.13 | — | — | 13.06% |\n| 2022 | 54.45 | 7.25 | 8.47 | — | — | 9.95% |\n| 2023 | 52.42 | 3.95 | 9.51 | — | — | 4.14% |\n| 2024 | 53.85 | 4.03 | 10.28 | 19.09% | 7.48% | 4.06% |\n\n[来源: DuckDB financials_annual, stock_code='300496', 2019-2024；研发费用率与净利润率为Python沙箱计算]\n\n**关键洞察：**\n1. **营收CAGR 24.13%** 由沙箱精确计算（起值18.27亿、终值53.85亿、5期）[来源: Python沙箱计算 \"2019-2024营业收入CAGR\"]，与年报披露的2012–2019年CAGR 32.71%相比有所放缓，反映行业从高速渗透期进入成熟整合期 [来源: 中科创达 2019年年报 PDF第10页]。\n2. **2022年是盈利拐点**：营收达峰54.45亿元后，2023年营收小幅回落至52.42亿元，净利润从7.25亿元骤降至3.95亿元（降幅约45.5%），ROE从9.95%腰斩至4.14%。这与研发费用在2022–2023年大幅跃升（8.47亿→9.51亿）形成\"研发吞噬利润\"的典型特征 [来源: DuckDB financials_annual]。\n3. **研发费用率持续攀升**：从15.37%（2019）升至19.09%（2024），五年提升3.72个百分点，符合年报\"以技术为本的操作系统厂商\"定位 [来源: 中科创达 2019年年报 PDF第30页；Python沙箱计算]。\n\n> **口径提示**：年报披露2019年研发投入339,011,335.92元（含资本化），而财务面板研发费用为280,714,540.25元（费用化口径），二者差异源于资本化处理（2019年资本化研发支出58,296,795.67元，资本化率17.20%）[来源: 中科创达 2019年年报 PDF第20页；verification_notes]。本报告研发费用率统一采用面板费用化口径，避免高估。\n\n### 2.2 年报业务披露：四大业务模式与客户结构\n\n2019年年报显示公司形成**软件开发、技术服务、软件许可、商品销售**四大业务模式 [来源: 中科创达 2019年年报 PDF第10页]。2019年营收结构呈现\"技术服务爆发\"特征：\n\n| 业务模式 | 2019年收入（亿元） | 占比 | 同比增减 |\n|---------|------------------|------|---------|\n| 软件开发 | 5.52 | 30.20% | -15.45% |\n| 技术服务 | 7.88 | 43.13% | +120.50% |\n| 软件许可 | 1.54 | 8.45% | +0.55% |\n| 商品销售及其他 | 3.33 | 18.22% | +10.49% |\n\n[来源: 中科创达 2019年年报 PDF第16页]\n\n**业务结构洞察**：技术服务收入同比暴增120.50%，成为第一大收入来源，反映公司从\"项目制开发\"向\"持续性技术服务\"转型，收入质量（经常性）提升；但软件开发下滑15.45%，需关注业务结构切换的可持续性 [来源: 中科创达 2019年年报 PDF第16页]。\n\n**风险披露**：年报明确提示客户集中度较高风险（前五名客户收入占比分别为7.52%、6.68%、6.25%、4.24%、3.63%，为2015–2019年逐年数据）、跨境并购整合风险（商誉4.18亿元，占资产总额14.79%）、研发投入效果不及预期风险 [来源: 中科创达 2019年年报 PDF第30页；verification_notes]。\n\n### 2.3 研发与AI人才招聘趋势：领先指标验证创新投入\n\n| 年份 | 总岗位 | 研发岗 | 研发占比 | AI/数字化岗 | AI占比 | 本科以上占比 | 平均月薪（元） | 行业研发占比 | 行业AI占比 |\n|------|-------|-------|---------|------------|-------|------------|--------------|------------|-----------|\n| 2019 | 498 | 430 | 86.35% | 77 | 15.46% | 75.50% | 12,410 | 56.02% | 20.84% |\n| 2020 | 919 | 854 | 92.93% | 209 | 22.74% | 81.94% | 13,275 | 58.42% | 22.45% |\n| 2021 | 1,653 | 1,360 | 82.27% | 328 | 19.84% | 63.82% | 16,862 | 53.97% | 20.38% |\n| 2022 | 1,548 | 1,249 | 80.68% | 318 | 20.54% | 59.88% | 17,492 | 48.02% | 16.77% |\n| 2023 | 904 | 780 | 86.28% | 303 | 33.52% | 67.04% | 17,715 | 62.73% | 27.11% |\n| 2024 | 83 | 62 | 74.70% | 19 | 22.89% | 75.90% | 15,951 | 55.14% | 19.31% |\n\n[来源: DuckDB recruitment_company_year / recruitment_industry_year, stock_code='300496', 2019-2024]\n\n**人才战略洞察（结合方法论）：**\n1. **研发招聘是创新投入的领先指标**：根据《人才政策、研发人员招聘与企业创新》机制，研发人员招聘数量与占比早于研发费用释放与商业化产出 [来源: 方法论论文《人才政策、研发人员招聘与企业创新》P.1；商业分析框架《企业人才战略、组织扩张与创新转化分析框架》]。中科创达研发岗占比长期维持80%以上，2020年达峰值92.93%，与2021–2022年研发费用跃升（5.13亿→8.47亿）形成\"招聘领先—费用滞后\"的验证链条 [来源: DuckDB recruitment_company_year]。\n2. **AI岗位占比2023年跃升至33.52%**，显著高于行业均值27.11%，反映公司在大模型/AI浪潮中的技术路线押注 [来源: DuckDB recruitment_company_year / recruitment_industry_year]。\n3. **薪酬领先型策略**：2021–2023年平均月薪（16,862–17,715元）持续高于行业均值（12,799–14,762元），2022年溢价幅度最大（约36.7%），体现\"重点产业人才竞争溢价\"特征 [来源: 方法论论文《重点产业政策与人才需求》；DuckDB recruitment_company_year]。\n4. **2024年招聘断崖式收缩**（总岗位仅83个，较2023年904个骤降90.8%），需警惕：可能是数据覆盖不完整，也可能是公司进入\"招聘冻结/降本增效\"阶段，与2023–2024年利润承压相互印证 [来源: DuckDB recruitment_company_year]。\n\n### 2.4 空间区域布局：总部集中 + 异地研发中心网络\n\n**总部与注册地**：注册地址与办公地址均在北京市海淀区清华东路9号创达大厦，注册-办公距离0.0km，2015–2025年平均距离仅0.26km，**未出现\"总部-办公分离\"** [来源: DuckDB company_addresses / company_master, stock_code='300496']。\n\n**异地研发中心布局（按招聘岗位数排序）：**\n\n| 城市 | 总岗位 | 研发岗 | 研发占比 | 中位月薪（元） |\n|------|-------|-------|---------|--------------|\n| 北京（总部） | 733 | 626 | 85.4% | 16,667 |\n| 上海 | 674 | 590 | 87.5% | 17,500 |\n| 南京 | 588 | 483 | 82.1% | 16,000 |\n| 西安 | 486 | 425 | 87.4% | 16,000 |\n| 成都 | 386 | 337 | 87.3% | 15,000 |\n| 重庆 | 359 | 278 | 77.4% | 15,500 |\n| 深圳 | 356 | 301 | 84.6% | 16,500 |\n| 大连 | 276 | 210 | 76.1% | 15,000 |\n| 东莞 | 252 | 221 | 87.7% | 12,500 |\n| 武汉 | 227 | 209 | 92.1% | 17,500 |\n\n[来源: DuckDB recruitment_postings, stock_code='300496']\n\n**空间布局洞察（结合方法论）：**\n1. **\"北京总部+异地研发中心\"网络成型**：上海、南京、西安、成都、深圳、武汉等城市研发岗占比普遍在82%–92%，符合《企业空间布局、总部-办公分离与区域生态分析框架》中\"异地研发中心\"识别标准 [来源: 商业分析框架《企业空间布局、总部-办公分离与区域生态分析框架》]。\n2. **区域集群优势**：北京同省同行业上市公司达100家（含石基信息、太极股份、四维图新等），产业生态完善，有利于人才与技术协同 [来源: DuckDB company_addresses / company_master]。\n3. **子公司招聘占比**：上市公司本身招聘4,527个（研发3,846个），子公司招聘1,036个（研发870个），子公司研发占比高达84.0%，反映异地扩张主要通过子公司载体落地 [来源: DuckDB recruitment_company_year by_relation_type]。\n4. **扩张风险提示**：方法论指出评估跨区域扩张风险需联合分析异地招聘城市数、子公司招聘占比、管理费用率与应收账款周转率 [来源: 商业分析框架《企业空间布局、总部-办公分离与区域生态分析框架》]。中科创达异地研发中心众多（10+城市），管理半径较大，需关注管理效率。\n\n---\n\n## 三、创新扩张质量综合评估\n\n### 3.1 三维度评分（基于证据的定性判断）\n\n| 维度 | 评估 | 核心证据 |\n|------|------|---------|\n| **扩张规模（量"
+  }
+]

@@ -1,0 +1,465 @@
+{
+  "summaries": [
+    {
+      "system_name": "A. Naive Dense RAG (Raw)",
+      "suite1_accuracy": 1.0,
+      "suite1_citation_rate": 1.0,
+      "suite2_accuracy": 0.0,
+      "suite2_citation_rate": 1.0,
+      "overall_accuracy": 0.625,
+      "avg_latency_sec": 1.13,
+      "avg_tokens": 2043.2,
+      "details_count": 16
+    },
+    {
+      "system_name": "B. Hybrid + Rerank RAG (Cleaned)",
+      "suite1_accuracy": 1.0,
+      "suite1_citation_rate": 1.0,
+      "suite2_accuracy": 0.0,
+      "suite2_citation_rate": 1.0,
+      "overall_accuracy": 0.625,
+      "avg_latency_sec": 1.6,
+      "avg_tokens": 2278.6,
+      "details_count": 16
+    },
+    {
+      "system_name": "C. CompanyAgent (LangGraph Agentic RAG)",
+      "suite1_accuracy": 1.0,
+      "suite1_citation_rate": 1.0,
+      "suite2_accuracy": 1.0,
+      "suite2_citation_rate": 1.0,
+      "overall_accuracy": 1.0,
+      "avg_latency_sec": 5.61,
+      "avg_tokens": 3887.8,
+      "details_count": 16
+    }
+  ],
+  "records": {
+    "naive": [
+      {
+        "suite": "seed_10",
+        "id": "seed_355",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 4.82,
+        "tokens": 1978
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_421",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 1.3,
+        "tokens": 2385
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_424",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 0.94,
+        "tokens": 1375
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_858",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 0.9,
+        "tokens": 1960
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_2883",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 0.57,
+        "tokens": 2088
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_3122",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 0.61,
+        "tokens": 2788
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_3518",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 0.68,
+        "tokens": 1467
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_4087",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 1.05,
+        "tokens": 1912
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_4140",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 0.74,
+        "tokens": 1801
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_4811",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 0.68,
+        "tokens": 2285
+      },
+      {
+        "suite": "multi_source_6",
+        "id": "ms_01",
+        "category": "financial_cagr",
+        "ok": false,
+        "citation": true,
+        "latency_sec": 0.88,
+        "tokens": 2185,
+        "answer_preview": "根据参考片段，同花顺2019年营业收入为1,742,093,893.20元（约17.42亿元）[来源: 同花顺 2019年年报 PDF第39页]。但参考片段中**没有提供2024年营业收入数据**，因此无法计算2019至2024年营业收入的复合年均增长率（CAGR）。资料不足，无法完整回答该问题。"
+      },
+      {
+        "suite": "multi_source_6",
+        "id": "ms_02",
+        "category": "financial_ratio",
+        "ok": false,
+        "citation": true,
+        "latency_sec": 0.99,
+        "tokens": 1913,
+        "answer_preview": "资料不足。提供的参考片段均为2019年年报内容，没有杰瑞股份2024年的营业收入、研发费用或资产负债率数据，因此无法计算2024年研发费用率。[来源: 杰瑞股份2019年年报 PDF第17页、第14页、第162页]"
+      },
+      {
+        "suite": "multi_source_6",
+        "id": "ms_03",
+        "category": "alias_recruitment",
+        "ok": false,
+        "citation": true,
+        "latency_sec": 1.16,
+        "tokens": 2036,
+        "answer_preview": "资料不足。提供的参考片段均为同花顺2019年年报中的域名、商标等信息，没有关于曾用名“深发展A”的上市公司的现用名称、2024年招聘岗位数量及研发岗位占比的内容，无法回答该问题。[来源: 同花顺 2019年年报 PDF第36页、第20页、第15页、第19页]"
+      },
+      {
+        "suite": "multi_source_6",
+        "id": "ms_04",
+        "category": "spatial_separation",
+        "ok": false,
+        "citation": true,
+        "latency_sec": 0.82,
+        "tokens": 2636,
+        "answer_preview": "资料不足。提供的参考片段中不包含中信证券（600030）的注册省份、城市、注册地与办公地直线分离距离，也未涉及是否属于总部与办公分离型企业的信息，无法据此回答。[来源: 数字认证2019年年报、东南网架2019年年报、中科创达2019年年报、银信科技2019年年报均无相关信息]"
+      },
+      {
+        "suite": "multi_source_6",
+        "id": "ms_05",
+        "category": "multi_source_decision",
+        "ok": false,
+        "citation": true,
+        "latency_sec": 0.93,
+        "tokens": 1838,
+        "answer_preview": "资料不足。参考片段仅包含乐鑫科技2019年年报的部分内容，其中提到2019年度研发支出占收入比重为15.81% [来源: 乐鑫科技 2019年年报 PDF第24页]，但未提供2024年研发费用数据、2019至2024年完整财务数据、招聘趋势信息，也未包含可用于商业分析方法论评估的完整资料，因此无法计算2024年研发费用率，亦无法对研发投入强度与成长性作出完整评估。"
+      },
+      {
+        "suite": "multi_source_6",
+        "id": "ms_06",
+        "category": "annual_report_mda",
+        "ok": false,
+        "citation": true,
+        "latency_sec": 0.94,
+        "tokens": 2044,
+        "answer_preview": "资料不足。提供的江化微2019年年报片段中未包含前五名客户合计销售额及占年度销售总额比例的相关信息。[来源: 江化微 2019年年报 PDF第1页、第7页、第26页]"
+      }
+    ],
+    "hybrid_rerank": [
+      {
+        "suite": "seed_10",
+        "id": "seed_355",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 5.95,
+        "tokens": 2393
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_421",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 1.04,
+        "tokens": 2212
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_424",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 0.98,
+        "tokens": 2205
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_858",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 1.5,
+        "tokens": 2437
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_2883",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 0.94,
+        "tokens": 1877
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_3122",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 1.11,
+        "tokens": 2590
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_3518",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 1.69,
+        "tokens": 2326
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_4087",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 1.13,
+        "tokens": 1870
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_4140",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 1.33,
+        "tokens": 1644
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_4811",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 1.09,
+        "tokens": 2437
+      },
+      {
+        "suite": "multi_source_6",
+        "id": "ms_01",
+        "category": "financial_cagr",
+        "ok": false,
+        "citation": true,
+        "latency_sec": 1.25,
+        "tokens": 2559,
+        "answer_preview": "根据参考片段，同花顺2019年营业收入为1,742,093,893.20元（约17.42亿元）[来源：同花顺2019年年报 PDF第39页、第100页]。但参考片段中**没有2024年营业收入数据**，因此无法计算2019至2024年营业收入的复合年均增长率（CAGR）。资料不足，无法完整回答该问题。"
+      },
+      {
+        "suite": "multi_source_6",
+        "id": "ms_02",
+        "category": "financial_ratio",
+        "ok": false,
+        "citation": true,
+        "latency_sec": 1.24,
+        "tokens": 2567,
+        "answer_preview": "资料不足。提供的参考片段均为杰瑞股份2019年年度报告内容，未包含2024年的营业收入、研发费用及资产负债率数据，因此无法查询或计算2024年相关指标及研发费用率。[来源: 杰瑞股份2019年年报 PDF第17页、第94页、第131页、第133页、第19页]"
+      },
+      {
+        "suite": "multi_source_6",
+        "id": "ms_03",
+        "category": "alias_recruitment",
+        "ok": false,
+        "citation": true,
+        "latency_sec": 1.37,
+        "tokens": 2248,
+        "answer_preview": "资料不足。提供的参考片段中未包含曾用名为“深发展A”的上市公司的现用名称，也没有该公司2024年招聘岗位数量及研发岗位占比的相关信息。[来源: 同花顺2019年年报、光库科技2019年年报、中科创达2019年年报]"
+      },
+      {
+        "suite": "multi_source_6",
+        "id": "ms_04",
+        "category": "spatial_separation",
+        "ok": false,
+        "citation": true,
+        "latency_sec": 1.39,
+        "tokens": 2634,
+        "answer_preview": "资料不足。提供的参考片段中未包含中信证券（600030）的注册省份、城市、注册地与办公地直线分离距离，也未涉及是否属于总部与办公分离型企业的相关信息。[来源: 无相关片段]"
+      },
+      {
+        "suite": "multi_source_6",
+        "id": "ms_05",
+        "category": "multi_source_decision",
+        "ok": false,
+        "citation": true,
+        "latency_sec": 2.1,
+        "tokens": 2347,
+        "answer_preview": "关于您问题中的部分内容，参考片段无法完整支持回答，具体说明如下：\n\n**1. 研发投入强度（2019年）**\n根据2019年年报，公司2019年度研发支出占收入比重为15.81% [来源: 乐鑫科技 2019年年报 PDF第24页]。\n\n**2. 成长性（2019年）**\n2019年公司实现营业收入75,742.86万元，较2018年同期增长59.49%；归属于上市公司股东的净利润15,850.54万元，较2018年同期增长68.83%；全年销售芯片和模组14,352.09万颗，较2018年度增长79.44% [来源: 乐鑫科技 2019年年报 PDF第24页]。\n\n**3. 2024年研发费"
+      },
+      {
+        "suite": "multi_source_6",
+        "id": "ms_06",
+        "category": "annual_report_mda",
+        "ok": false,
+        "citation": true,
+        "latency_sec": 1.43,
+        "tokens": 2111,
+        "answer_preview": "资料不足。提供的江化微2019年年报片段中未包含前五名客户合计销售额及占年度销售总额比例的具体数据。"
+      }
+    ],
+    "agentic": [
+      {
+        "suite": "seed_10",
+        "id": "seed_355",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 2.78,
+        "tokens": 4432
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_421",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 4.93,
+        "tokens": 2666
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_424",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 3.19,
+        "tokens": 2610
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_858",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 3.92,
+        "tokens": 2604
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_2883",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 3.26,
+        "tokens": 2689
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_3122",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 3.99,
+        "tokens": 2621
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_3518",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 2.77,
+        "tokens": 4050
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_4087",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 3.8,
+        "tokens": 2674
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_4140",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 3.95,
+        "tokens": 2580
+      },
+      {
+        "suite": "seed_10",
+        "id": "seed_4811",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 4.31,
+        "tokens": 2628
+      },
+      {
+        "suite": "multi_source_6",
+        "id": "ms_01",
+        "category": "financial_cagr",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 8.8,
+        "tokens": 3845,
+        "answer_preview": "## 核心结论摘要\n\n同花顺（300033）2019年营业收入为 **17.42亿元**，2024年营业收入为 **41.87亿元**，2019至2024年营业收入复合年均增长率（CAGR）为 **19.17%**。\n\n| 指标 | 2019年 | 2024年 | 5年CAGR |\n|---|---|---|---|\n| 营业收入（元） | 1,742,093,893.20 | 4,186,794,650.06 | — |\n| 营业收入（亿元） | 17.42 | 41.87 | **19.17%** |\n\n## 多维定量证据\n\n**1. 营业收入数据（结构化数仓）**\n\n- 2019年营业收"
+      },
+      {
+        "suite": "multi_source_6",
+        "id": "ms_02",
+        "category": "financial_ratio",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 7.51,
+        "tokens": 3673,
+        "answer_preview": "## 杰瑞股份（002353）2024年核心财务指标\n\n**核心结论**：杰瑞股份 2024 年实现营业收入约 **133.55 亿元**，研发费用约 **5.06 亿元**，资产负债率 **38.36%**；研发费用率（研发费用/营业收入）为 **3.79%**。\n\n### 一、关键指标一览\n\n| 指标 | 2024年数值 | 说明 |\n|---|---|---|\n| 营业收入 | 13,354,918,639.62 元（约 133.55 亿元） | [来源: DuckDB financials_annual / 002353, report_year=2024] |\n| 研发费用 | 50"
+      },
+      {
+        "suite": "multi_source_6",
+        "id": "ms_03",
+        "category": "alias_recruitment",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 7.12,
+        "tokens": 4092,
+        "answer_preview": "## 核心结论\n\n历史曾用名为“深发展A”的上市公司，现名为**平安银行**（股票代码 000001，所属货币金融服务行业，注册地广东省深圳市）[来源: DuckDB 公司主数据 resolved_companies / matched_alias='深发展A']。\n\n2024 年平安银行共发布 **228 条**招聘岗位，其中研发岗位 **3 条**，研发岗位占比 **1.32%**（该比率已由数据仓库直接给出，无需重算）[来源: DuckDB recruitment_company_year, stock_code='000001', 2024-2024]。\n\n## 2024 年招聘结构关"
+      },
+      {
+        "suite": "multi_source_6",
+        "id": "ms_04",
+        "category": "spatial_separation",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 8.05,
+        "tokens": 3883,
+        "answer_preview": "## 核心结论\n\n中信证券（600030）注册地为**广东省深圳市**，注册地址位于深圳市福田区；其办公地呈现**北京、深圳双址布局**，其中北京办公地址（北京市朝阳区亮马桥路48号中信证券大厦）与注册地直线分离距离约 **1949.86 公里**。据此判定：**属于总部与办公分离型企业**（`is_reg_office_separated = true`）。[来源: DuckDB(company_addresses / company_master, stock_code='600030')]\n\n## 空间证据明细\n\n| 维度 | 内容 |\n|---|---|\n| 股票代码 / 简称 | 6"
+      },
+      {
+        "suite": "multi_source_6",
+        "id": "ms_05",
+        "category": "multi_source_decision",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 18.53,
+        "tokens": 12962,
+        "answer_preview": "# 乐鑫科技（688018）研发投入强度与成长性评估\n\n## 一、核心结论摘要\n\n1. **2024年研发费用率 = 24.43%**（研发费用 4.903 亿元 / 营业收入 20.069 亿元），较 2019 年的 15.81% 大幅提升约 8.6 个百分点，研发投入强度呈持续强化态势。[来源: DuckDB financials_annual / 乐鑫科技 2019年年报 PDF第24页]\n2. **成长性呈\"V型\"修复**：营收从 2019 年 7.57 亿元增至 2024 年 20.07 亿元，但 2022 年出现阶段性回落（12.71 亿元），2023–2024 年重回高增长轨道，"
+      },
+      {
+        "suite": "multi_source_6",
+        "id": "ms_06",
+        "category": "annual_report_mda",
+        "ok": true,
+        "citation": true,
+        "latency_sec": 2.86,
+        "tokens": 4196,
+        "answer_preview": "报告期内，江化微前五名客户合计销售额为 **20,331.43 万元**，占年度销售总额的比例为 **41.47%**；其中前五名客户中关联方销售额为 0 万元，占年度销售总额 0%。[来源: 江化微 2019年年报 PDF第18页]"
+      }
+    ]
+  }
+}

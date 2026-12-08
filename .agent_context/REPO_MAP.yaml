@@ -1,0 +1,266 @@
+# AI-NATIVE REPOSITORY MAP (Read this instead of scanning source files)
+# Updated: 2026-12-07 | Phase: 5 (All 5 Phases Complete)
+
+project:
+  name: CompanyAgent
+  domain: Enterprise Intelligence & Business Decision Support (Multi-Source Agentic RAG for China A-Share Listed Companies)
+  python: "3.11.18 (managed via uv; venv at .venv/)"
+  hardware: "RTX 5060 Ti 8GB VRAM (PyTorch 2.15 CUDA 13.2), 7.3GB WSL RAM (strict 2GB DuckDB cap), 16 CPU cores"
+  env_secrets: "DEEPSEEK_API_KEY exported in ~/.bashrc; never print or hardcode"
+
+directories:
+  configs/: "Central YAML settings (LLM/Embedding/Reranker backends, Milvus Lite URI, DuckDB limits, paths)"
+  src/company_agent/etl/: "Phase 1 DONE - Streaming batch ETL -> Parquet + DuckDB + Methodology KB"
+  src/company_agent/models/: "Phase 2 DONE - Provider-agnostic LLM (DeepSeek default), local/API BGE-M3 Embedder & Cross-Encoder Reranker"
+  src/company_agent/rag/: "Phase 2 DONE - 5-step annual cleaner, Milvus Lite 4-collection Hybrid(RRF) store, Retriever, Ablation eval"
+  src/company_agent/tools/: "Phase 3 DONE - EntityResolver, AST Python Calc Sandbox, EnterpriseAnalyticsTools, Schema-Aware Text-to-SQL w/ Self-Correction"
+  src/company_agent/agent/: "Phase 4 DONE - LangGraph 5-node StateGraph (Planner -> Multi-Tool -> CRAG Grader+Calc -> Conditional Rewrite -> STAR-V Cited Synthesizer)"
+  src/company_agent/eval/: "Phase 5 DONE - Isolated 3-system E2E ablation benchmark (Naive vs Hybrid+Rerank vs Agentic RAG)"
+  src/company_agent/api/: "Phase 5 DONE - FastAPI Lifespan singleton server (/health, /api/companies, /api/query, /api/stream SSE)"
+  app/: "Phase 5 DONE - Streamlit Enterprise Intelligence & Business Decision Workbench UI"
+  scripts/: "Runnable CLI entrypoints"
+  tests/: "Pytest unit & integration tests"
+  dataset/: "READ-ONLY raw source datasets (ads cleaned; copyright & provenance preserved)"
+  data/processed/: "Generated ZSTD Parquet data lake (gitignored)"
+  data/warehouse/: "company_agent.duckdb registering 9 analytical views over Parquet (gitignored)"
+  data/knowledge/methodology/: "3 top-journal empirical PDFs + extracted JSONL + 5 curated decision frameworks"
+  data/reports/: "ETL summaries, data audit report, future eval benchmarks"
+  knowledge/: "Beginner-friendly detailed Chinese study notes (updated after every completed phase/module)"
+  .agent_context/: "Token-efficient AI handoff manifests (update on every code change)"
+
+files:
+  - path: configs/settings.yaml
+    role: Central runtime config (paths, DuckDB 2GB limit, multi-provider LLM, local/API embedding & reranker)
+    status: active
+
+  - path: src/company_agent/config.py
+    role: Pydantic Settings loader resolving project paths + env overrides (LLM_PROVIDER, EMBEDDING_BACKEND, etc.)
+    key_symbols: [Settings, get_settings, LLMConfig, EmbeddingConfig, RerankerConfig]
+    status: active
+
+  - path: src/company_agent/etl/financials.py
+    role: Streams annual (949-col) & quarterly (836-col) financial CSVs -> ZSTD Parquet; merges 18 DES files + 字段说明.txt into 950-row metric dict
+    key_symbols: [run_financials_etl, build_metric_dictionary]
+    outputs: [data/processed/financials/financials_annual.parquet, data/processed/financials/financials_quarterly.parquet, data/processed/dictionary/financial_metrics_dict.parquet]
+    status: active
+
+  - path: src/company_agent/etl/addresses.py
+    role: Streams Excel addresses via openpyxl read_only -> Parquet + Haversine reg_office_distance_km & separation flag
+    key_symbols: [run_addresses_etl, _haversine_km]
+    outputs: [data/processed/addresses/company_addresses.parquet]
+    status: active
+
+  - path: src/company_agent/etl/company_master.py
+    role: Merges annual_reports_20 + financials + addresses into unified company_master (5,979) & company_aliases (16,128)
+    key_symbols: [build_company_master]
+    outputs: [data/processed/master/company_master.parquet, data/processed/master/company_aliases.parquet]
+    status: active
+
+  - path: src/company_agent/etl/recruitment.py
+    role: Year-by-year RAR5 single-CSV extraction (.venv/bin/7zz, skipping 32GB .dta) -> DuckDB streaming clean (1.64M watermarks stripped, R&D/AI tags, salary sanity) -> Hive Parquet + company/industry aggregates
+    key_symbols: [run_recruitment_etl, build_recruitment_aggregates, WATERMARK_REGEX]
+    outputs: [data/processed/recruitment/year=YYYY/part.parquet, data/processed/recruitment/recruitment_company_year.parquet, data/processed/recruitment/recruitment_industry_year.parquet]
+    status: active
+
+  - path: src/company_agent/etl/warehouse.py
+    role: Registers all 9 processed Parquet datasets as DuckDB views
+    key_symbols: [build_duckdb_warehouse]
+    outputs: [data/warehouse/company_agent.duckdb]
+    status: active
+
+  - path: src/company_agent/etl/methodology.py
+    role: Copies 3 empirical PDFs, extracts clean page JSONL, combines with 5 Markdown decision frameworks into manifest.jsonl
+    key_symbols: [build_methodology_kb]
+    outputs: [data/knowledge/methodology/manifest.jsonl, data/knowledge/methodology/extracted_papers/*.jsonl]
+    status: active
+
+  - path: src/company_agent/etl/audit.py
+    role: Verifies row counts, cleaning metrics, and 20/20 cross-source joins; writes Markdown audit report
+    key_symbols: [run_phase1_audit]
+    outputs: [data/reports/phase1_data_audit_report.md]
+    status: active
+
+  - path: scripts/run_phase1_etl.py
+    role: Typer CLI (--stage financials|addresses|master|recruitment|warehouse|methodology|audit|all, --years, --force)
+    status: active
+
+  - path: tests/test_phase1_etl.py
+    role: Pytest acceptance suite verifying DuckDB views, zero-padded stock codes, watermark removal, 20/20 cross-source alignment, and methodology manifest
+    status: active
+
+  - path: src/company_agent/models/llm.py
+    role: Multi-provider OpenAI-compatible LLM client (DeepSeek default via ~/.bashrc DEEPSEEK_API_KEY; extensible to Qwen/OpenAI/SiliconFlow/Ollama)
+    key_symbols: [LLMClient, LLMResponse, create_llm_client]
+    status: active
+
+  - path: src/company_agent/models/embedder.py
+    role: Native BGE-M3 Dense(1024) + Sparse(sparse_linear.pt) GPU encoder via transformers (zero FlagEmbedding conflict) + APIEmbedder switch
+    key_symbols: [BaseEmbedder, BGEM3LocalEmbedder, APIEmbedder, EmbeddingOutput, create_embedder]
+    status: active
+
+  - path: src/company_agent/models/reranker.py
+    role: Local bge-reranker-v2-m3 Cross-Encoder (FP16 GPU, Sigmoid scores) + APIReranker + NoOpReranker ablation switch
+    key_symbols: [BaseReranker, LocalCrossEncoderReranker, APIReranker, NoOpReranker, RerankItem, create_reranker]
+    status: active
+
+  - path: src/company_agent/rag/cleaner.py
+    role: Deterministic 5-step annual report light cleaner (number-preserving, idempotent) + methodology KB chunker + 950 financial metric text formatter
+    key_symbols: [clean_annual_report_text, load_annual_report_chunks, load_methodology_chunks, load_financial_metrics_dict]
+    status: active
+
+  - path: src/company_agent/rag/milvus_store.py
+    role: Milvus Lite/Server 4-collection hybrid store (annual_reports_raw, annual_reports_cleaned, methodology_kb, financial_metrics_dict) with Dense/Sparse/Hybrid(RRF)
+    key_symbols: [MilvusStore, truncate_utf8_bytes]
+    outputs: [data/vector_store/company_agent_milvus.db]
+    status: active
+
+  - path: src/company_agent/rag/retriever.py
+    role: Two-stage HybridRetriever (Milvus recall_k + Cross-Encoder top_k + scalar filtering) across all 3 knowledge domains
+    key_symbols: [HybridRetriever, RetrievedDoc]
+    status: active
+
+  - path: src/company_agent/rag/ingest.py
+    role: Batch GPU encoding & Milvus ingestion orchestrator (strictly excludes eval files)
+    key_symbols: [ingest_annual_reports, ingest_methodology_kb, ingest_financial_metrics_dict]
+    status: active
+
+  - path: src/company_agent/rag/eval_retrieval.py
+    role: Isolated offline ablation evaluator on evaluation_seed.jsonl (Raw vs Cleaned x Dense/Sparse/Hybrid x Rerank x Filter)
+    key_symbols: [run_phase2_retrieval_ablation, AblationRow]
+    outputs: [data/reports/phase2_retrieval_ablation.md, data/reports/phase2_retrieval_ablation.json]
+    status: active
+
+  - path: scripts/run_phase2_index.py
+    role: Typer CLI (--stage ingest|eval|all, --recreate, --batch-size)
+    status: active
+
+  - path: tests/test_phase2_rag.py
+    role: Pytest acceptance suite for cleaner invariants, 4 Milvus collections, and end-to-end Hybrid+Rerank retrieval
+    status: active
+
+  - path: src/company_agent/tools/entity_resolver.py
+    role: Fast in-memory resolver mapping stock codes, full/short names, and historical aliases (e.g. 深发展A->000001) + multi-company query extractor
+    key_symbols: [EntityResolver, CompanyProfile]
+    status: active
+
+  - path: src/company_agent/tools/python_sandbox.py
+    role: AST-whitelisted safe financial & statistical calculator (yoy_growth, cagr, dupont_roe, ratio_pct, percentile_rank; blocks RCE/attribute escape/DoS)
+    key_symbols: [run_safe_calc, CalcResult, SafeEvalError]
+    status: active
+
+  - path: src/company_agent/tools/analytics_tools.py
+    role: Parameterized read-only DuckDB analytical tools for recruitment trends/benchmarks, spatial HQ-office separation, and consolidated financial snapshots
+    key_symbols: [EnterpriseAnalyticsTools]
+    status: active
+
+  - path: src/company_agent/tools/sql_engine.py
+    role: Schema-Aware Text-to-SQL engine for 949-col financials + recruitment + spatial (multi-metric sub-query decomposition -> Milvus dict recall -> DeepSeek SQL -> readonly guard -> self-correction loop)
+    key_symbols: [SchemaAwareSQLEngine, SQLQueryResult, validate_readonly_sql, decompose_metric_subqueries]
+    status: active
+
+  - path: scripts/demo_phase3_deepseek.py
+    role: Live DeepSeek API end-to-end verification script for Schema-Aware Text-to-SQL across financial, recruitment, and spatial queries
+    status: active
+
+  - path: tests/test_phase3_tools.py
+    role: Pytest acceptance suite for entity resolver, sandbox math & security red-team, analytics tools, SQL guard, multi-metric linking, and self-correction
+    status: active
+
+  - path: src/company_agent/agent/state.py
+    role: LangGraph AgentState TypedDict, ExecutionPlan/CRAGGrade Pydantic contracts, and AgentResponse dataclass
+    key_symbols: [AgentState, ExecutionPlan, CalcSpec, CRAGGrade, AgentResponse]
+    status: active
+
+  - path: src/company_agent/agent/prompts.py
+    role: Structured Chinese prompts for Planner (JSON), CRAG Grader + Calc Extractor (JSON), and STAR-V Cited Decision Synthesizer
+    key_symbols: [PLANNER_SYSTEM_PROMPT, CRAG_GRADER_SYSTEM_PROMPT, SYNTHESIZER_SYSTEM_PROMPT]
+    status: active
+
+  - path: src/company_agent/agent/markdown_utils.py
+    role: Code-block-safe CJK CommonMark bold normalizer (fixes 呈现**“北京+深圳”** rendering bugs in react-markdown)
+    key_symbols: [normalize_cjk_markdown]
+    status: active
+
+  - path: src/company_agent/agent/graph.py
+    role: Compiled 5-node LangGraph StateGraph with multi-turn history coreference inheritance, invoke(), and dual node+token stream_events()
+    key_symbols: [CompanyAgentOrchestrator]
+    status: active
+
+  - path: scripts/demo_phase4_agent.py
+    role: Live DeepSeek API end-to-end verification script for multi-hop 5-source enterprise decision analysis
+    status: active
+
+  - path: tests/test_phase4_agent.py
+    role: Deterministic offline pytest suite for LangGraph fast-path, CRAG conditional retry loop + AST sandbox, dual node+token streaming, and multi-turn coreference inheritance
+    status: active
+
+  - path: data/eval/multi_source_benchmark.jsonl
+    role: STRICTLY ISOLATED 6-question multi-source cross-table & calculation benchmark (DO NOT INDEX)
+    status: active
+
+  - path: src/company_agent/eval/benchmark.py
+    role: 3-system E2E ablation runner (Naive Dense RAG vs Hybrid+Rerank RAG vs Full CompanyAgent) over seed_10 + multi_source_6
+    key_symbols: [run_phase5_e2e_benchmark, SystemEvalSummary, check_required_groups, has_citation]
+    outputs: [data/reports/phase5_e2e_benchmark.md, data/reports/phase5_e2e_benchmark.json]
+    status: active
+
+  - path: scripts/run_phase5_eval.py
+    role: CLI entrypoint running live DeepSeek 3-system E2E benchmark
+    status: active
+
+  - path: src/company_agent/storage/sqlite_store.py
+    role: Phase 6 DONE - Thread-safe SQLite WAL persistence for conversations, full message metadata, idempotent thumbs feedback logs, and query observability traces
+    key_symbols: [StateStore]
+    outputs: [data/state/company_agent_state.db]
+    status: active
+
+  - path: scripts/benchmark_phase6_parallel.py
+    role: Controlled live DeepSeek + GPU + DuckDB Serial vs Parallel Node 2 latency benchmark
+    outputs: [data/reports/phase6_parallel_benchmark.md, data/reports/phase6_parallel_benchmark.json]
+    status: active
+
+  - path: tests/test_phase6_storage_parallel.py
+    role: Pytest suite for SQLite WAL CRUD/feedback/observability, deterministic parallel tool speedup, and FastAPI persistence routes
+    status: active
+
+  - path: src/company_agent/api/server.py
+    role: FastAPI backend with Lifespan singleton resource management (/health, /api/companies, /api/company/{stock_code}/panorama, /api/query, /api/stream SSE w/ history & token delta)
+    key_symbols: [create_app, app, QueryRequest, ChatTurn]
+    status: active
+
+  - path: .streamlit/config.toml
+    role: Official shadcn-dual light/dark Streamlit theme with sidebar contrast sets & gatherUsageStats=false
+    status: active
+
+  - path: app/ui_client.py
+    role: Cached FastAPI HTTP helpers, SSE token/node parser, step detail formatter, and CJK markdown cleaner
+    key_symbols: [fetch_health, search_companies, fetch_company_panorama, stream_agent_sse, clean_markdown]
+    status: active
+
+  - path: app/streamlit_app.py
+    role: Streamlit 1.68 st.navigation multipage router (Chat Workbench + Enterprise Panorama Dashboard)
+    status: active
+
+  - path: app/chatbi_explorer.py
+    role: Modular @st.fragment inline ChatBI Interactive Data Workbench (multi-dimensional filtering by share/board/status/industry/year, live ECharts distribution, Excel UTF-8-SIG CSV export, and ButtonColumn per-row Panorama/Deep-Analysis drilldown)
+    key_symbols: [render_chatbi_explorer, prepare_explorer_dataframe]
+    status: active
+
+  - path: app/app_pages/chat.py
+    role: Page 1 — Multi-turn, multi-conversation ChatGPT-grade Agentic RAG UI (compact/step thinking timeline, live token streaming, SQL/AST/citation drawers, follow-up pills, stop/retry)
+    status: active
+
+  - path: app/app_pages/panorama.py
+    role: Page 2 — Instant DuckDB Enterprise Panorama Dashboard for all 5,979 A-share companies (4 KPI cards, 3 ECharts charts, regional cluster + financial table, 1-click jump to Chat)
+    status: active
+
+  - path: tests/test_phase5_api_eval.py
+    role: Pytest suite for CJK markdown normalizer, FastAPI routes (incl. history & panorama), SSE stream protocol, eval helpers, and Streamlit AppTest multipage rendering
+    status: active
+
+redlines:
+  - "NEVER modify or overwrite dataset/ raw source files"
+  - "NEVER index evaluation_seed.jsonl or questions.jsonl into any vector store or KB"
+  - "NEVER vectorize the 8.99M recruitment_postings rows; query them via DuckDB SQL only"
+  - "NEVER hardcode or print DEEPSEEK_API_KEY"
+  - "ALWAYS keep DuckDB memory_limit <= 2GB (host WSL RAM is 7.3GB)"

@@ -1,0 +1,12 @@
+{
+  "financials": {
+    "annual_parquet": "/home/pc-9700x/projects/CompanyAgent/data/processed/financials/financials_annual.parquet",
+    "annual_rows": 95486,
+    "annual_cols": 949,
+    "quarterly_parquet": "/home/pc-9700x/projects/CompanyAgent/data/processed/financials/financials_quarterly.parquet",
+    "quarterly_rows": 405867,
+    "quarterly_cols": 836,
+    "dictionary_parquet": "/home/pc-9700x/projects/CompanyAgent/data/processed/dictionary/financial_metrics_dict.parquet"
+  },
+  "elapsed_seconds": 57.71
+}

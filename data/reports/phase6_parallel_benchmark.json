@@ -1,0 +1,39 @@
+[
+  {
+    "qid": "Q1_5source_deep",
+    "tools_count": 5,
+    "tools": [
+      "methodology_rag(3 docs)",
+      "annual_report_rag(5 chunks)",
+      "recruitment_tool(1 companies)",
+      "spatial_tool(1 companies)",
+      "text_to_sql(ok=True, rows=6, tries=1)"
+    ],
+    "serial_tool_ms": 4573.42,
+    "parallel_tool_ms": 3432.17,
+    "parallel_sum_tool_ms": 4559.3,
+    "tool_speedup": 1.33,
+    "tool_latency_reduction_pct": 25.0,
+    "serial_e2e_ms": 20205.89,
+    "parallel_e2e_ms": 18151.68,
+    "citations_match": false
+  },
+  {
+    "qid": "Q2_2comp_compare",
+    "tools_count": 4,
+    "tools": [
+      "methodology_rag(3 docs)",
+      "recruitment_tool(2 companies)",
+      "spatial_tool(2 companies)",
+      "text_to_sql(ok=True, rows=12, tries=1)"
+    ],
+    "serial_tool_ms": 2442.52,
+    "parallel_tool_ms": 2872.57,
+    "parallel_sum_tool_ms": 3218.5,
+    "tool_speedup": 0.85,
+    "tool_latency_reduction_pct": -17.6,
+    "serial_e2e_ms": 18682.22,
+    "parallel_e2e_ms": 18800.88,
+    "citations_match": false
+  }
+]

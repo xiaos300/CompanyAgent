@@ -172,6 +172,43 @@ class MilvusStore:
             index_params=self._build_hybrid_index_params(),
         )
 
+    def ensure_user_uploaded_docs_collection(self, name: str, recreate: bool = False) -> None:
+        """创建物理隔离的用户上传文档 Collection（严禁与官方只读年报库混写，防数据投毒）。"""
+        if recreate and self.has_collection(name):
+            self.drop_collection(name)
+        if self.has_collection(name):
+            return
+
+        schema = self.client.create_schema(auto_id=False, enable_dynamic_field=False)
+        schema.add_field("chunk_id", DataType.VARCHAR, is_primary=True, max_length=128)
+        schema.add_field("doc_id", DataType.VARCHAR, max_length=64)
+        schema.add_field("session_id", DataType.VARCHAR, max_length=64)
+        schema.add_field("filename", DataType.VARCHAR, max_length=256)
+        schema.add_field("stock_code", DataType.VARCHAR, max_length=16)
+        schema.add_field("report_year", DataType.INT32)
+        schema.add_field("page_number", DataType.INT32)
+        schema.add_field("trust_tier", DataType.VARCHAR, max_length=32)
+        schema.add_field("verification_status", DataType.VARCHAR, max_length=32)
+        schema.add_field("injection_flag", DataType.BOOL)
+        schema.add_field("citation", DataType.VARCHAR, max_length=512)
+        schema.add_field("text", DataType.VARCHAR, max_length=8192)
+        schema.add_field("dense_vector", DataType.FLOAT_VECTOR, dim=self.dense_dim)
+        schema.add_field("sparse_vector", DataType.SPARSE_FLOAT_VECTOR)
+
+        self.client.create_collection(
+            collection_name=name,
+            schema=schema,
+            index_params=self._build_hybrid_index_params(),
+        )
+
+    def delete_by_doc_id(self, collection_name: str, doc_id: str) -> None:
+        """按 doc_id 删除隔离库中对应文档的全部向量切片（支持文档级清理与重传）。"""
+        if not self.has_collection(collection_name):
+            return
+        safe_id = doc_id.replace('"', "")
+        self.ensure_loaded(collection_name)
+        self.client.delete(collection_name=collection_name, filter=f'doc_id == "{safe_id}"')
+
     def insert_batch(
         self,
         collection_name: str,

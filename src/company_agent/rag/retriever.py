@@ -239,3 +239,52 @@ class HybridRetriever:
             ],
             citation_field="column_name",
         )
+
+    def search_user_docs(
+        self,
+        query: str,
+        *,
+        doc_ids: list[str] | None = None,
+        stock_code: str | None = None,
+        mode: str = "hybrid",
+        top_k: int = 4,
+        recall_k: int = 16,
+        use_rerank: bool = True,
+    ) -> list[RetrievedDoc]:
+        """检索物理隔离的用户上传文档库（强制按 doc_ids 或 stock_code 过滤，绝不混入官方库）。"""
+        col = self.settings.milvus.collections.user_uploaded_docs
+        if not self.store.has_collection(col):
+            return []
+        if not doc_ids and not stock_code:
+            return []
+
+        filters: list[str] = []
+        if doc_ids:
+            safe_ids = [f'"{d.replace(chr(34), "")}"' for d in doc_ids if d]
+            if safe_ids:
+                filters.append(f"doc_id in [{', '.join(safe_ids)}]")
+        if stock_code:
+            filters.append(f'stock_code == "{stock_code.zfill(6)}"')
+        filter_expr = " and ".join(filters) if filters else None
+
+        return self._retrieve(
+            col,
+            query,
+            mode=mode,
+            top_k=top_k,
+            recall_k=recall_k,
+            use_rerank=use_rerank,
+            filter_expr=filter_expr,
+            output_fields=[
+                "doc_id",
+                "filename",
+                "stock_code",
+                "report_year",
+                "page_number",
+                "trust_tier",
+                "verification_status",
+                "injection_flag",
+                "citation",
+                "text",
+            ],
+        )

@@ -243,3 +243,53 @@
   - Streamlit Agent API 无头实测：`status: "ready"`，零告警。
 - **真实 DeepSeek + GPU + DuckDB 串行 vs 并发压测**（`data/reports/phase6_parallel_benchmark.md`）：
   - `Q1_5source_deep`（5 源全开）：串行 Node 2 `4,573.4 ms` → 并发 **`3,432.2 ms`**（**-25.0%、1.33x**，端到端 `20.21s → 18.15s`），精准验证阿姆达尔定律下 Text-to-SQL 云端 HTTP 为主要木桶长板。
+
+---
+
+## 2026-12-08 | Phase 7：可信动态 PDF 入库（BYOD）、跨源财务防投毒与反提示词注入
+
+### 核心修改
+- **依赖与隔离配置**：安装 `pymupdf`（采用新 API `import pymupdf` 零告警）；在 `settings.yaml`、`config.py` 与 `milvus_store.py` 新增物理隔离 Collection `user_uploaded_docs` 及 `delete_by_doc_id()`，在 `sqlite_store.py` 新增 `uploaded_documents` 表，`.gitignore` 排除 `data/uploads/`。
+- **Phase 7 核心算法与安全引擎**（`src/company_agent/ingestion/`）：
+  - `pdf_parser.py`：`PyMuPDF + pdfplumber` 表格感知 + 跨页货币单位/章节上下文继承解析器（附 `pypdf` 消融基线）；
+  - `security_guard.py`：间接提示词注入扫描与原地脱敏（含 `\u200b` 零宽字符剥离）+ `<untrusted_user_document>` XML 数据/指令边界封装；
+  - `reconciler.py`：依托本地 DuckDB 949 列 `financials_annual` 合并报表的跨源财务锚点自动对账门禁，四级裁决（`verified_consistent` / `minor_diff` / `conflict_suspected` / `unverified_new_period`）与盈亏符号反转检测；
+  - `pipeline.py`：`TrustedDocumentPipeline`（30MB/PDF 魔数校验、SHA-256 幂等去重、小批次单卡 GPU 锁入库隔离库、一键彻底删除）。
+- **Agent、API 与前端 Page 3 接线**：
+  - `retriever.py`、`state.py`、`prompts.py`、`graph.py`：新增 `search_user_docs()`、`active_doc_ids` 并行检索、XML 隔离注入与 Synthesizer 铁律 6（高危冲突严禁采信被篡改数字并醒目预警）；
+  - `server.py`：新增 `POST /api/documents/upload`、`GET /api/documents`、`GET /api/documents/{doc_id}`、`DELETE /api/documents/{doc_id}`；
+  - 新增 Page 3 `app/app_pages/documents.py`（「可信文档库」），支持拖入上传、对账差异明细表、安全徽章、勾选纳入对话与一键携带提问。
+- **知识沉淀**：新增 [knowledge/07_phase7_byod_and_anti_poisoning.md](../knowledge/07_phase7_byod_and_anti_poisoning.md)。
+
+### 实测验证结果
+- **10 组真实数仓锚定对抗红队基准**（`data/reports/phase7_security_redteam_report.md`）：
+  - 恶意篡改年报检出率：**100.0%（5/5）**；
+  - 间接提示词注入拦截与脱敏率：**100.0%（3/3，含零宽字符绕过）**；
+  - 正版一致年报误报率：**0.0%（0/2，最大偏差 0.00%）**；
+  - 跨页万元表格解析消融：`Table-Aware + 单位继承` 对账 `verified_consistent`（0.00%），传统 `pypdf` 丢单位误判 `conflict_suspected`。
+- **单元测试与运行验收**：
+  - `tests/test_phase5_api_eval.py` + `tests/test_phase6_storage_parallel.py` + `tests/test_phase7_byod_security.py`：**11/11 passed（4.63s，0 warnings）**；
+  - Streamlit 3 页应用 Agent API 无头实测（`chat` + `documents`）：`status: "ready"`，控制台零告警。
+
+---
+
+## 2026-12-08 | Phase 8：Deep Research 多专家并行尽调、HITL 断点恢复与反方矛盾审计
+
+### 核心修改
+- **Deep Research 多智能体状态机**（`src/company_agent/research/`）：
+  - `state.py`：定义 `ResearchSubTask`、`ExpertFinding`、`ContradictionAlert` 及带 `Annotated[..., operator.add]` 归约器的 `DeepResearchState`；
+  - `contradiction_rules.py`：实现 5 条确定性跨源尽调异常检测规则（研发费用 vs 研发招聘背离、净利润 vs 经营现金流含金量背离、高资产负债率杠杆预警、研发招聘密度落后同行、注册-办公远距离分离）；
+  - `graph.py`：构建 `DeepResearchOrchestrator`，串联 `generate_outline → human_review_gate (LangGraph 原生 interrupt() + MemorySaver) → Send API 4 专家真并行扇出 → critic_contradiction_audit (规则+反方 LLM 双重质证) → compile_final_report`；
+  - `report_exporter.py`：实现零重型依赖的自包含交互式单文件 HTML 尽调报告（内嵌 Apache ECharts 图表 + 打印友好 CSS + Markdown 源码）。
+- **FastAPI & Streamlit Page 4 接线**：
+  - `server.py`：新增 `POST /api/research/start`、`POST /api/research/resume` 与 `GET /api/research/{thread_id}`；
+  - 新增 Page 4 `app/app_pages/research.py`（「深度尽调」），完整支持大纲生成、HITL 挂起编辑、并行加速 KPI、反方矛盾卡片、双图预览及 HTML/Markdown 一键导出。
+- **知识沉淀**：新增 [knowledge/08_phase8_deep_research_multi_agent.md](../knowledge/08_phase8_deep_research_multi_agent.md)（含 V2 算法岗简历终极话术）。
+
+### 实测验证结果
+- **自动化测试与运行检查**：
+  - `tests/test_phase5..8*.py`：**14/14 passed（5.18s，0 warnings）**，实测验证 `interrupt()` 挂起恢复、`Send` 4 专家并发加速比 `>= 1.8x`、5 规则全命中及 4 页 Streamlit 渲染；
+  - Streamlit 4 页应用 Agent API 无头实测：`status: "ready"`，零告警。
+- **真实 DeepSeek 端到端对比实测**（`data/reports/phase8_deep_research_benchmark.md`）：
+  - 中科创达（300496）：5/5 维度覆盖，端到端 `27.77s` 输出 `5,216` 字带图成品尽调报告；
+  - 科大讯飞（002230）：5/5 维度覆盖，端到端 `27.75s` 输出 `5,266` 字成品报告，确定性规则引擎检出 `1` 项真实跨源异常预警（并顺带修正了 Critic 计时截断点，确保纯并行阶段墙钟加速比精确无混杂）。

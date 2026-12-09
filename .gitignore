@@ -16,6 +16,7 @@ data/warehouse/
 data/tmp/
 data/vector_store/
 data/state/
+data/uploads/
 data/knowledge/methodology/papers/
 data/knowledge/methodology/extracted_papers/
 

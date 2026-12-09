@@ -127,6 +127,7 @@ def stream_agent_sse(
     history: list[dict[str, str]],
     max_retries: int = 1,
     chat_id: str | None = None,
+    active_doc_ids: list[str] | None = None,
 ) -> Iterator[dict[str, Any]]:
     """消费 `/api/stream` SSE 事件流，逐条产出节点完成与 Token 增量事件。"""
     base = normalize_api_base(api_base)
@@ -137,6 +138,8 @@ def stream_agent_sse(
     }
     if chat_id:
         payload["chat_id"] = chat_id
+    if active_doc_ids:
+        payload["active_doc_ids"] = list(active_doc_ids)
     with httpx.Client(
         timeout=httpx.Timeout(180.0, connect=10.0),
         trust_env=not _is_local_url(base),
@@ -256,6 +259,99 @@ def fetch_observability_summary(api_base: str) -> dict[str, Any] | None:
             return r.json()
     except Exception:
         return None
+
+
+def list_uploaded_documents(api_base: str, limit: int = 50) -> list[dict[str, Any]]:
+    """拉取隔离文档库中全部已上传 PDF 及其财务对账与安全扫描状态。"""
+    base = normalize_api_base(api_base)
+    try:
+        with httpx.Client(timeout=5.0, trust_env=not _is_local_url(base)) as client:
+            r = client.get(f"{base}/api/documents", params={"limit": limit})
+            r.raise_for_status()
+            return r.json().get("documents", [])
+    except Exception:
+        return []
+
+
+def upload_pdf_document(
+    api_base: str,
+    *,
+    filename: str,
+    content: bytes,
+    stock_code: str = "",
+    report_year: int | None = None,
+    session_id: str = "default",
+) -> dict[str, Any]:
+    """上传 PDF 至后端安全解析、财务交叉对账并写入物理隔离的 `user_uploaded_docs` 向量库。"""
+    base = normalize_api_base(api_base)
+    data: dict[str, Any] = {"session_id": session_id}
+    if stock_code.strip():
+        data["stock_code"] = stock_code.strip()
+    if report_year is not None:
+        data["report_year"] = str(report_year)
+    files = {"file": (filename, content, "application/pdf")}
+    with httpx.Client(timeout=httpx.Timeout(180.0, connect=10.0), trust_env=not _is_local_url(base)) as client:
+        r = client.post(f"{base}/api/documents/upload", data=data, files=files)
+        r.raise_for_status()
+        return r.json()
+
+
+def delete_uploaded_document(api_base: str, doc_id: str) -> bool:
+    """从 Milvus 隔离库与 SQLite 中彻底删除指定上传文档。"""
+    base = normalize_api_base(api_base)
+    try:
+        with httpx.Client(timeout=10.0, trust_env=not _is_local_url(base)) as client:
+            r = client.delete(f"{base}/api/documents/{doc_id}")
+            r.raise_for_status()
+            return bool(r.json().get("deleted"))
+    except Exception:
+        return False
+
+
+def start_deep_research_api(
+    api_base: str,
+    *,
+    company_query: str,
+    perspective: str = "商务合作尽调",
+    start_year: int = 2019,
+    end_year: int = 2024,
+    custom_focus: str = "",
+    active_doc_ids: list[str] | None = None,
+) -> dict[str, Any]:
+    """调用 `/api/research/start` 生成大纲并在 LangGraph interrupt() 断点挂起。"""
+    base = normalize_api_base(api_base)
+    payload = {
+        "company_query": company_query,
+        "perspective": perspective,
+        "start_year": start_year,
+        "end_year": end_year,
+        "custom_focus": custom_focus,
+        "active_doc_ids": list(active_doc_ids or []),
+    }
+    with httpx.Client(timeout=httpx.Timeout(30.0, connect=10.0), trust_env=not _is_local_url(base)) as client:
+        r = client.post(f"{base}/api/research/start", json=payload)
+        r.raise_for_status()
+        return r.json()
+
+
+def resume_deep_research_api(
+    api_base: str,
+    *,
+    thread_id: str,
+    approved_tasks: list[dict[str, Any]],
+    custom_instructions: str = "",
+) -> dict[str, Any]:
+    """调用 `/api/research/resume` 从 HITL 断点恢复，并行执行 4 专家 → 反方 Critic → 成品报告。"""
+    base = normalize_api_base(api_base)
+    payload = {
+        "thread_id": thread_id,
+        "approved_tasks": approved_tasks,
+        "custom_instructions": custom_instructions,
+    }
+    with httpx.Client(timeout=httpx.Timeout(240.0, connect=10.0), trust_env=not _is_local_url(base)) as client:
+        r = client.post(f"{base}/api/research/resume", json=payload)
+        r.raise_for_status()
+        return r.json()
 
 
 def clean_markdown(text: str) -> str:

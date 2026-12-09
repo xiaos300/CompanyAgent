@@ -264,6 +264,20 @@ with st.sidebar:
                             args=(cid,),
                         )
 
+    mounted_docs: list[str] = list(st.session_state.get("active_doc_ids") or [])
+    if mounted_docs:
+        st.space("small")
+        with st.container(border=True):
+            st.caption(f"已挂载隔离上传文档（{len(mounted_docs)} 份）")
+            if st.button(
+                "清空挂载文档",
+                icon=":material/link_off:",
+                type="tertiary",
+                key="btn_clear_mounted_docs",
+            ):
+                st.session_state.active_doc_ids = []
+                st.rerun()
+
     st.space("small")
     with st.expander("连接与推理设置", icon=":material/tune:"):
         st.text_input(
@@ -463,6 +477,7 @@ if prompt:
                 history=history_payload,
                 max_retries=int(st.session_state.max_retries),
                 chat_id=open_id,
+                active_doc_ids=list(st.session_state.get("active_doc_ids") or []),
             ):
                 etype = evt.get("event")
                 if etype == "node_complete":

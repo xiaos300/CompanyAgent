@@ -60,6 +60,7 @@ class MilvusCollectionsConfig(BaseModel):
     annual_reports_cleaned: str = "annual_reports_cleaned"
     methodology_kb: str = "methodology_kb"
     financial_metrics_dict: str = "financial_metrics_dict"
+    user_uploaded_docs: str = "user_uploaded_docs"
 
 
 class MilvusConfig(BaseModel):

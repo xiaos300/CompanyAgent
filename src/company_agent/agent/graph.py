@@ -43,8 +43,10 @@ from company_agent.agent.prompts import (
 )
 from company_agent.agent.state import AgentResponse, AgentState, CRAGGrade, ExecutionPlan
 from company_agent.config import Settings, get_settings
+from company_agent.ingestion.security_guard import wrap_untrusted_chunk_xml
 from company_agent.models.llm import LLMClient
 from company_agent.rag.retriever import HybridRetriever
+from company_agent.storage.sqlite_store import StateStore
 from company_agent.tools.analytics_tools import EnterpriseAnalyticsTools
 from company_agent.tools.entity_resolver import CompanyProfile, EntityResolver
 from company_agent.tools.python_sandbox import run_safe_calc
@@ -112,6 +114,7 @@ class CompanyAgentOrchestrator:
         resolver: EntityResolver | None = None,
         analytics: EnterpriseAnalyticsTools | None = None,
         sql_engine: SchemaAwareSQLEngine | None = None,
+        state_store: StateStore | None = None,
         settings: Settings | None = None,
         parallel_tools: bool = True,
     ) -> None:
@@ -126,6 +129,7 @@ class CompanyAgentOrchestrator:
             resolver=self.resolver,
             settings=self.settings,
         )
+        self.state_store = state_store
         self.parallel_tools = parallel_tools
         self.graph = self._build_graph()
 
@@ -281,6 +285,10 @@ class CompanyAgentOrchestrator:
             if enabled
         ]
 
+        active_doc_ids = state.get("active_doc_ids") or []
+        if active_doc_ids:
+            active_tools.append("user_uploaded_docs_rag")
+
         # 防护护栏 2（结构性双锁）：若规划器未激活任何企业分析工具，则禁止泄漏至通用大模型自由问答，强制走领域护栏
         if plan.query_type not in ("out_of_domain", "capability_intro") and not active_tools:
             plan.query_type = "out_of_domain"
@@ -377,9 +385,12 @@ class CompanyAgentOrchestrator:
 
         methodology_docs: list[dict[str, Any]] = []
         annual_report_docs: list[dict[str, Any]] = []
+        user_doc_chunks: list[dict[str, Any]] = []
+        user_doc_audits: list[dict[str, Any]] = []
         recruitment_profiles: list[dict[str, Any]] = []
         spatial_profiles: list[dict[str, Any]] = []
         sql_result: dict[str, Any] | None = None
+        active_doc_ids = state.get("active_doc_ids") or []
 
         def _run_methodology() -> tuple[Any, list[str], str, float]:
             ts = time.perf_counter()
@@ -485,11 +496,68 @@ class CompanyAgentOrchestrator:
             out_cits = [res.citation] if res.success else []
             return payload, out_cits, f"text_to_sql(ok={res.success}, rows={res.row_count}, tries={res.attempts})", round((time.perf_counter() - ts) * 1000.0, 1)
 
+        def _run_user_docs() -> tuple[Any, list[str], str, float]:
+            ts = time.perf_counter()
+            docs = self.retriever.search_user_docs(
+                question,
+                doc_ids=active_doc_ids,
+                mode="hybrid",
+                top_k=4,
+                recall_k=16,
+                use_rerank=True,
+            )
+            out_chunks: list[dict[str, Any]] = []
+            out_cits: list[str] = []
+            for d in docs:
+                meta = d.metadata or {}
+                vstatus = str(meta.get("verification_status", "unverified_new_period"))
+                fname = str(meta.get("filename", "uploaded.pdf"))
+                did = str(meta.get("doc_id", ""))
+                pg = int(meta.get("page_number", 0))
+                wrapped_text = wrap_untrusted_chunk_xml(
+                    doc_id=did,
+                    filename=fname,
+                    verification_status=vstatus,
+                    page_number=pg,
+                    text=d.text[:1000],
+                )
+                out_chunks.append(
+                    {
+                        "doc_id": did,
+                        "filename": fname,
+                        "page_number": pg,
+                        "verification_status": vstatus,
+                        "injection_flag": bool(meta.get("injection_flag", False)),
+                        "score": d.score,
+                        "citation": d.citation,
+                        "xml_text": wrapped_text,
+                    }
+                )
+                out_cits.append(d.citation)
+
+            audits: list[dict[str, Any]] = []
+            if self.state_store is not None:
+                for did in active_doc_ids:
+                    rec = self.state_store.get_document(did)
+                    if rec:
+                        audits.append(
+                            {
+                                "doc_id": did,
+                                "filename": rec.get("filename"),
+                                "verification_status": rec.get("verification_status"),
+                                "injection_flagged_chunks": rec.get("injection_flagged_chunks", 0),
+                                "reconciliation": rec.get("reconciliation") or {},
+                            }
+                        )
+            return (out_chunks, audits), out_cits, f"user_uploaded_docs({len(out_chunks)} chunks)", round((time.perf_counter() - ts) * 1000.0, 1)
+
         scheduled: list[tuple[str, Callable[[], tuple[Any, list[str], str, float]]]] = []
         if plan.use_methodology_rag:
             scheduled.append(("methodology", _run_methodology))
         if plan.use_annual_report_rag:
             scheduled.append(("annual", _run_annual))
+        if active_doc_ids:
+            scheduled.append(("user_docs", _run_user_docs))
         if plan.use_recruitment_tool and companies:
             scheduled.append(("recruitment", _run_recruitment))
         if plan.use_spatial_tool and companies:
@@ -521,6 +589,8 @@ class CompanyAgentOrchestrator:
                 methodology_docs = payload
             elif name == "annual":
                 annual_report_docs = payload
+            elif name == "user_docs":
+                user_doc_chunks, user_doc_audits = payload
             elif name == "recruitment":
                 recruitment_profiles = payload
             elif name == "spatial":
@@ -543,6 +613,8 @@ class CompanyAgentOrchestrator:
         return {
             "methodology_docs": methodology_docs,
             "annual_report_docs": annual_report_docs,
+            "user_doc_chunks": user_doc_chunks,
+            "user_doc_audits": user_doc_audits,
             "recruitment_profiles": recruitment_profiles,
             "spatial_profiles": spatial_profiles,
             "sql_result": sql_result,
@@ -821,6 +893,17 @@ class CompanyAgentOrchestrator:
                 {"来源": d["citation"], "相关性": d["score"], "正文": d["text"][:900]}
                 for d in ar_docs[:6]
             ]
+        if u_audits := state.get("user_doc_audits"):
+            evidence_pack["用户上传文档可信度核验报告"] = u_audits
+        if u_chunks := state.get("user_doc_chunks"):
+            evidence_pack["用户上传文档摘录(XML安全隔离)"] = [
+                {
+                    "来源": d["citation"],
+                    "可信状态": d["verification_status"],
+                    "隔离正文": d["xml_text"],
+                }
+                for d in u_chunks[:5]
+            ]
         if rec_profs := state.get("recruitment_profiles"):
             evidence_pack["企业招聘与人才数据"] = rec_profs
         if sp_profs := state.get("spatial_profiles"):
@@ -916,6 +999,7 @@ class CompanyAgentOrchestrator:
         question: str,
         *,
         history: list[dict[str, str]] | None = None,
+        active_doc_ids: list[str] | None = None,
         max_retries: int = 1,
     ) -> AgentResponse:
         """同步执行完整 LangGraph Agentic RAG 状态机并返回结构化 `AgentResponse`。"""
@@ -923,6 +1007,7 @@ class CompanyAgentOrchestrator:
         init_state: AgentState = {
             "question": question,
             "chat_history": list(history or []),
+            "active_doc_ids": list(active_doc_ids or []),
             "max_retries": max_retries,
             "retry_count": 0,
             "trace": [],
@@ -953,6 +1038,7 @@ class CompanyAgentOrchestrator:
         question: str,
         *,
         history: list[dict[str, str]] | None = None,
+        active_doc_ids: list[str] | None = None,
         max_retries: int = 1,
     ) -> Iterator[dict[str, Any]]:
         """先按 LangGraph 节点实时推送工具与反思进度，再对最终报告执行真 Token 级打字机流式输出。"""
@@ -960,6 +1046,7 @@ class CompanyAgentOrchestrator:
         state: AgentState = {
             "question": question,
             "chat_history": list(history or []),
+            "active_doc_ids": list(active_doc_ids or []),
             "max_retries": max_retries,
             "retry_count": 0,
             "trace": [],

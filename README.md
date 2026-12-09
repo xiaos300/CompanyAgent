@@ -123,6 +123,9 @@ MILVUS_URI=http://localhost:19530 HF_HUB_OFFLINE=1 uv run uvicorn company_agent.
   - [Phase 3：949 列宽表 Schema-Aware Text-to-SQL 与安全计算沙箱](knowledge/03_phase3_text2sql_and_tools.md)
   - [Phase 4：LangGraph 状态机编排、CRAG 反思与多源决策合成](knowledge/04_phase4_langgraph_agentic_rag.md)
   - [Phase 5：端到端消融评测、FastAPI SSE 服务化与简历面试终极话术包](knowledge/05_phase5_eval_deployment_and_resume.md)
+  - [Phase 6：SQLite WAL 持久化底座、线程安全并发工具与阿姆达尔定律实测](knowledge/06_phase6_persistence_and_parallel_agent.md)
+  - [Phase 7：可信动态文档入库（BYOD）、跨源财务防投毒与反提示词注入](knowledge/07_phase7_byod_and_anti_poisoning.md)
+  - [Phase 8：Deep Research 多专家并行尽调（LangGraph Send + HITL + 反方 Critic）](knowledge/08_phase8_deep_research_multi_agent.md)
 - **工程规划与 AI 协作文档**：
   - [AGENTS.md](AGENTS.md) · [PROJECT_STATUS.md](PROJECT_STATUS.md) · [DECISIONS.md](DECISIONS.md) · [docs/development_log.md](docs/development_log.md)
   - AI 专用极简上下文索引（防爆 Token）：[.agent_context/HANDOFF_STATE.md](.agent_context/HANDOFF_STATE.md) · [.agent_context/REPO_MAP.yaml](.agent_context/REPO_MAP.yaml) · [.agent_context/DATA_SCHEMAS.yaml](.agent_context/DATA_SCHEMAS.yaml)

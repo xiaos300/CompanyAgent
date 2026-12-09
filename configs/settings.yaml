@@ -25,6 +25,7 @@ milvus:
     annual_reports_cleaned: "annual_reports_cleaned"
     methodology_kb: "methodology_kb"
     financial_metrics_dict: "financial_metrics_dict"
+    user_uploaded_docs: "user_uploaded_docs"
 
 duckdb:
   memory_limit: "2GB"

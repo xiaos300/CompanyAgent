@@ -96,6 +96,30 @@ class StateStore:
                     created_at TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS idx_traces_created ON query_traces(created_at DESC);
+
+                CREATE TABLE IF NOT EXISTS uploaded_documents (
+                    doc_id TEXT PRIMARY KEY,
+                    doc_sha256 TEXT NOT NULL UNIQUE,
+                    filename TEXT NOT NULL,
+                    file_path TEXT NOT NULL,
+                    file_size_bytes INTEGER NOT NULL,
+                    session_id TEXT NOT NULL DEFAULT 'default',
+                    stock_code TEXT,
+                    company_name TEXT,
+                    report_year INTEGER,
+                    page_count INTEGER NOT NULL DEFAULT 0,
+                    chunk_count INTEGER NOT NULL DEFAULT 0,
+                    table_count INTEGER NOT NULL DEFAULT 0,
+                    trust_tier TEXT NOT NULL DEFAULT 'L2_USER_UPLOAD',
+                    verification_status TEXT NOT NULL DEFAULT 'pending',
+                    injection_flagged_chunks INTEGER NOT NULL DEFAULT 0,
+                    reconciliation_json TEXT NOT NULL DEFAULT '{}',
+                    status TEXT NOT NULL DEFAULT 'ready',
+                    error_message TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_uploaded_docs_updated ON uploaded_documents(updated_at DESC);
                 """
             )
 
@@ -385,4 +409,94 @@ class StateStore:
             "recent_traces": recent_traces,
             "recent_bad_cases": recent_bad_cases,
         }
+
+    # ------------------------------------------------------------------
+    # Phase 7：用户上传文档元数据、对账报告与安全状态管理
+    # ------------------------------------------------------------------
+    def upsert_document(self, record: dict[str, Any]) -> None:
+        """写入或更新已上传文档的解析、对账与注入拦截元数据。"""
+        now = _utc_now_iso()
+        recon_str = json.dumps(record.get("reconciliation") or {}, ensure_ascii=False, default=str)
+        with self._write_lock, self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO uploaded_documents(
+                    doc_id, doc_sha256, filename, file_path, file_size_bytes, session_id,
+                    stock_code, company_name, report_year, page_count, chunk_count, table_count,
+                    trust_tier, verification_status, injection_flagged_chunks, reconciliation_json,
+                    status, error_message, created_at, updated_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(doc_id) DO UPDATE SET
+                    stock_code = excluded.stock_code,
+                    company_name = excluded.company_name,
+                    report_year = excluded.report_year,
+                    page_count = excluded.page_count,
+                    chunk_count = excluded.chunk_count,
+                    table_count = excluded.table_count,
+                    verification_status = excluded.verification_status,
+                    injection_flagged_chunks = excluded.injection_flagged_chunks,
+                    reconciliation_json = excluded.reconciliation_json,
+                    status = excluded.status,
+                    error_message = excluded.error_message,
+                    updated_at = excluded.updated_at
+                """,
+                (
+                    record["doc_id"],
+                    record["doc_sha256"],
+                    record["filename"],
+                    record.get("file_path", ""),
+                    int(record.get("file_size_bytes", 0)),
+                    record.get("session_id", "default"),
+                    record.get("stock_code"),
+                    record.get("company_name"),
+                    record.get("report_year"),
+                    int(record.get("page_count", 0)),
+                    int(record.get("chunk_count", 0)),
+                    int(record.get("table_count", 0)),
+                    record.get("trust_tier", "L2_USER_UPLOAD"),
+                    record.get("verification_status", "unverified_new_period"),
+                    int(record.get("injection_flagged_chunks", 0)),
+                    recon_str,
+                    record.get("status", "ready"),
+                    record.get("error_message", ""),
+                    record.get("created_at", now),
+                    now,
+                ),
+            )
+
+    @staticmethod
+    def _row_to_doc(row: sqlite3.Row) -> dict[str, Any]:
+        d = dict(row)
+        try:
+            d["reconciliation"] = json.loads(d.pop("reconciliation_json", "{}") or "{}")
+        except Exception:
+            d["reconciliation"] = {}
+        return d
+
+    def list_documents(self, limit: int = 50) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM uploaded_documents ORDER BY updated_at DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+        return [self._row_to_doc(r) for r in rows]
+
+    def get_document(self, doc_id: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM uploaded_documents WHERE doc_id = ?", (doc_id,)).fetchone()
+        return self._row_to_doc(row) if row else None
+
+    def find_document_by_sha256(self, sha256: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM uploaded_documents WHERE doc_sha256 = ?", (sha256,)).fetchone()
+        return self._row_to_doc(row) if row else None
+
+    def delete_document(self, doc_id: str) -> dict[str, Any] | None:
+        existing = self.get_document(doc_id)
+        if not existing:
+            return None
+        with self._write_lock, self._connect() as conn:
+            conn.execute("DELETE FROM uploaded_documents WHERE doc_id = ?", (doc_id,))
+        return existing
 

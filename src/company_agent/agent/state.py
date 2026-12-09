@@ -64,6 +64,7 @@ class AgentState(TypedDict, total=False):
     # 输入与配置
     question: str
     chat_history: list[dict[str, str]]
+    active_doc_ids: list[str]
     max_retries: int
     retry_count: int
 
@@ -74,6 +75,8 @@ class AgentState(TypedDict, total=False):
     # Node 2 & Node 4: 多源证据池
     methodology_docs: list[dict[str, Any]]
     annual_report_docs: list[dict[str, Any]]
+    user_doc_chunks: list[dict[str, Any]]
+    user_doc_audits: list[dict[str, Any]]
     recruitment_profiles: list[dict[str, Any]]
     spatial_profiles: list[dict[str, Any]]
     sql_result: dict[str, Any] | None

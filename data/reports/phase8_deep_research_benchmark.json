@@ -1,0 +1,38 @@
+[
+  {
+    "stock_code": "300496",
+    "company": "中科创达",
+    "single_dim_coverage": "5/5",
+    "single_latency_s": 21.68,
+    "single_tokens": 15414,
+    "single_chars": 4475,
+    "deep_dim_coverage": "5/5",
+    "deep_experts_run": 4,
+    "deep_parallel_wall_s": 12.62,
+    "deep_sum_expert_s": 18.42,
+    "deep_parallel_speedup": 1.46,
+    "deep_total_elapsed_s": 27.77,
+    "deep_contradictions_found": 0,
+    "deep_rule_contradictions": 0,
+    "deep_tokens": 20962,
+    "deep_chars": 5216
+  },
+  {
+    "stock_code": "002230",
+    "company": "科大讯飞",
+    "single_dim_coverage": "5/5",
+    "single_latency_s": 20.35,
+    "single_tokens": 10839,
+    "single_chars": 4183,
+    "deep_dim_coverage": "5/5",
+    "deep_experts_run": 4,
+    "deep_parallel_wall_s": 12.72,
+    "deep_sum_expert_s": 15.76,
+    "deep_parallel_speedup": 1.24,
+    "deep_total_elapsed_s": 27.75,
+    "deep_contradictions_found": 1,
+    "deep_rule_contradictions": 1,
+    "deep_tokens": 18218,
+    "deep_chars": 5266
+  }
+]

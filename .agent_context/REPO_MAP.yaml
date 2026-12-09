@@ -208,6 +208,72 @@ files:
     role: CLI entrypoint running live DeepSeek 3-system E2E benchmark
     status: active
 
+  - path: src/company_agent/research/state.py
+    role: Phase 8 DONE - Deep Research Pydantic & TypedDict contracts with operator.add reducer for LangGraph Send parallel branches
+    key_symbols: [ResearchSubTask, ExpertFinding, ContradictionAlert, DeepResearchState]
+    status: active
+
+  - path: src/company_agent/research/contradiction_rules.py
+    role: Phase 8 DONE - Deterministic 5-rule cross-source contradiction detector (RD spend vs hiring, profit vs OCF, leverage, RD density gap, spatial separation)
+    key_symbols: [detect_deterministic_contradictions]
+    status: active
+
+  - path: src/company_agent/research/report_exporter.py
+    role: Phase 8 DONE - Self-contained interactive single-file HTML report exporter with embedded ECharts and print-to-PDF styling
+    key_symbols: [render_standalone_html_report]
+    status: active
+
+  - path: src/company_agent/research/graph.py
+    role: Phase 8 DONE - DeepResearchOrchestrator (LangGraph interrupt() HITL + Send 4-expert parallel fan-out + Rule/LLM Devil's Advocate Critic + report compiler)
+    key_symbols: [DeepResearchOrchestrator]
+    status: active
+
+  - path: app/app_pages/research.py
+    role: Page 4 - Streamlit Deep Research workspace (outline generation -> HITL edit/approve -> parallel execution KPIs, contradiction cards, ECharts & HTML/MD download)
+    status: active
+
+  - path: scripts/run_phase8_benchmark.py
+    role: Live DeepSeek comparison benchmark (V1 Single-Agent vs V2 Deep Research Multi-Expert + Critic)
+    outputs: [data/reports/phase8_deep_research_benchmark.md, data/reports/phase8_deep_research_benchmark.json]
+    status: active
+
+  - path: tests/test_phase8_deep_research.py
+    role: Pytest suite for 5 contradiction rules, LangGraph HITL interrupt/resume + Send parallel speedup, HTML exporter, FastAPI research routes, and Page 4 AppTest
+    status: active
+
+  - path: src/company_agent/ingestion/pdf_parser.py
+    role: Phase 7 DONE - PyMuPDF + pdfplumber table-aware PDF parser with cross-page currency unit & section context inheritance + plain pypdf baseline
+    key_symbols: [parse_pdf_table_aware, parse_pdf_plain_baseline, ParsedPDFDocument]
+    status: active
+
+  - path: src/company_agent/ingestion/security_guard.py
+    role: Phase 7 DONE - Indirect prompt injection scanner/sanitizer (incl. zero-width char stripping) + <untrusted_user_document> XML data/instruction delimiter
+    key_symbols: [scan_and_sanitize_injection, wrap_untrusted_chunk_xml]
+    status: active
+
+  - path: src/company_agent/ingestion/reconciler.py
+    role: Phase 7 DONE - Cross-source financial anchor extractor & DuckDB financials_annual 4-tier anti-poisoning reconciler (verified_consistent/minor_diff/conflict_suspected/unverified_new_period)
+    key_symbols: [FinancialReconciler, ReconciliationReport, MetricCheck]
+    status: active
+
+  - path: src/company_agent/ingestion/pipeline.py
+    role: Phase 7 DONE - TrustedDocumentPipeline orchestrating 30MB/PDF validation, SHA-256 dedup, table parsing, reconciliation, injection sanitization, and isolated Milvus user_uploaded_docs ingestion/deletion
+    key_symbols: [TrustedDocumentPipeline]
+    status: active
+
+  - path: app/app_pages/documents.py
+    role: Page 3 - Streamlit Trusted Documents workspace (BYOD PDF uploader, financial reconciliation diff table, trust/injection badges, mount-to-chat toggle, and full delete)
+    status: active
+
+  - path: scripts/run_phase7_redteam.py
+    role: 10-case real-warehouse-anchored adversarial red-team benchmark (5 tampered + 3 injection + 2 genuine) & pypdf vs table-aware parser ablation
+    outputs: [data/reports/phase7_security_redteam_report.md, data/reports/phase7_security_redteam_report.json]
+    status: active
+
+  - path: tests/test_phase7_byod_security.py
+    role: Pytest suite for 10-case red-team benchmark, injection/XML defense, isolated pipeline dedup/delete, FastAPI upload routes, and Page 3 AppTest
+    status: active
+
   - path: src/company_agent/storage/sqlite_store.py
     role: Phase 6 DONE - Thread-safe SQLite WAL persistence for conversations, full message metadata, idempotent thumbs feedback logs, and query observability traces
     key_symbols: [StateStore]

@@ -17,15 +17,17 @@ from contextlib import asynccontextmanager
 from dataclasses import asdict
 from typing import Any, Iterator
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from company_agent.agent import CompanyAgentOrchestrator
 from company_agent.config import Settings, get_settings
+from company_agent.ingestion import TrustedDocumentPipeline
 from company_agent.models import create_embedder, create_llm_client, create_reranker
 from company_agent.rag import HybridRetriever, MilvusStore
+from company_agent.research import DeepResearchOrchestrator
 from company_agent.storage import StateStore
 from company_agent.tools import EnterpriseAnalyticsTools, EntityResolver
 
@@ -39,6 +41,7 @@ class QueryRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=2000, description="用户企业智能分析问题")
     chat_id: str | None = Field(default=None, max_length=64, description="所属会话 ID（用于可观测性与持久化关联）")
     history: list[ChatTurn] = Field(default_factory=list, description="多轮对话历史上下文")
+    active_doc_ids: list[str] = Field(default_factory=list, description="用户显式勾选纳入分析的隔离上传文档 ID 列表")
     max_retries: int = Field(default=1, ge=0, le=2, description="CRAG 证据反思最大重试次数")
 
 
@@ -61,11 +64,28 @@ class FeedbackRequest(BaseModel):
     latency_ms: float | None = Field(default=None)
 
 
+class ResearchStartRequest(BaseModel):
+    company_query: str = Field(..., min_length=1, max_length=200)
+    perspective: str = Field(default="商务合作尽调", max_length=64)
+    start_year: int = Field(default=2019, ge=1990, le=2025)
+    end_year: int = Field(default=2024, ge=1990, le=2025)
+    custom_focus: str = Field(default="", max_length=500)
+    active_doc_ids: list[str] = Field(default_factory=list)
+
+
+class ResearchResumeRequest(BaseModel):
+    thread_id: str = Field(..., min_length=1, max_length=64)
+    approved_tasks: list[dict[str, Any]] = Field(default_factory=list)
+    custom_instructions: str = Field(default="", max_length=800)
+
+
 def create_app(
     *,
     orchestrator: CompanyAgentOrchestrator | None = None,
     resolver: EntityResolver | None = None,
     state_store: StateStore | None = None,
+    doc_pipeline: TrustedDocumentPipeline | None = None,
+    research_orchestrator: DeepResearchOrchestrator | None = None,
     settings: Settings | None = None,
 ) -> FastAPI:
     """构建 CompanyAgent FastAPI 应用（支持生产 Lifespan 单例与测试依赖注入）。"""
@@ -75,6 +95,8 @@ def create_app(
         "orchestrator": orchestrator,
         "resolver": resolver,
         "state_store": store_db,
+        "doc_pipeline": doc_pipeline,
+        "research_orchestrator": research_orchestrator,
         "managed_resources": [],
     }
 
@@ -92,8 +114,24 @@ def create_app(
                 llm=llm,
                 retriever=retriever,
                 resolver=runtime["resolver"],
+                state_store=store_db,
                 settings=cfg,
             )
+            if runtime["doc_pipeline"] is None:
+                runtime["doc_pipeline"] = TrustedDocumentPipeline(
+                    retriever=retriever,
+                    state_store=store_db,
+                    resolver=runtime["resolver"],
+                    settings=cfg,
+                )
+            if runtime["research_orchestrator"] is None:
+                runtime["research_orchestrator"] = DeepResearchOrchestrator(
+                    llm=llm,
+                    retriever=retriever,
+                    resolver=runtime["resolver"],
+                    state_store=store_db,
+                    settings=cfg,
+                )
             runtime["managed_resources"] = [reranker, embedder, store]
         try:
             yield
@@ -212,13 +250,113 @@ def create_app(
         db: StateStore = runtime["state_store"]
         return db.get_observability_summary()
 
+    # ------------------------------------------------------------------
+    # Phase 7：可信动态文档入库（BYOD）与跨源对账管理端点
+    # ------------------------------------------------------------------
+    @app.post("/api/documents/upload")
+    async def upload_document(
+        file: UploadFile = File(...),
+        stock_code: str | None = Form(default=None),
+        report_year: int | None = Form(default=None),
+        session_id: str = Form(default="default"),
+    ) -> dict[str, Any]:
+        pipeline: TrustedDocumentPipeline | None = runtime.get("doc_pipeline")
+        if pipeline is None:
+            raise HTTPException(status_code=503, detail="文档解析流水线尚未初始化。")
+        content = await file.read()
+        try:
+            record = pipeline.ingest_pdf_bytes(
+                filename=file.filename or "uploaded.pdf",
+                content=content,
+                stock_code_hint=(stock_code or "").strip() or None,
+                report_year_hint=report_year,
+                session_id=session_id,
+            )
+            return record
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=f"文档解析入库失败：{exc}") from exc
+
+    @app.get("/api/documents")
+    def list_documents(limit: int = Query(default=50, ge=1, le=100)) -> dict[str, Any]:
+        db: StateStore = runtime["state_store"]
+        return {"documents": db.list_documents(limit=limit)}
+
+    @app.get("/api/documents/{doc_id}")
+    def get_document(doc_id: str) -> dict[str, Any]:
+        db: StateStore = runtime["state_store"]
+        rec = db.get_document(doc_id)
+        if not rec:
+            raise HTTPException(status_code=404, detail=f"未找到文档 {doc_id}")
+        return rec
+
+    @app.delete("/api/documents/{doc_id}")
+    def delete_document(doc_id: str) -> dict[str, Any]:
+        pipeline: TrustedDocumentPipeline | None = runtime.get("doc_pipeline")
+        if pipeline is not None:
+            deleted = pipeline.delete_document(doc_id)
+        else:
+            db: StateStore = runtime["state_store"]
+            deleted = db.delete_document(doc_id) is not None
+        return {"ok": True, "deleted": deleted}
+
+    # ------------------------------------------------------------------
+    # Phase 8：Deep Research 多专家并行尽调与 HITL 断点恢复端点
+    # ------------------------------------------------------------------
+    @app.post("/api/research/start")
+    def start_deep_research(req: ResearchStartRequest) -> dict[str, Any]:
+        dr: DeepResearchOrchestrator | None = runtime.get("research_orchestrator")
+        if dr is None:
+            raise HTTPException(status_code=503, detail="Deep Research 引擎尚未初始化。")
+        try:
+            return dr.start_research(
+                req.company_query,
+                perspective=req.perspective,
+                start_year=req.start_year,
+                end_year=req.end_year,
+                custom_focus=req.custom_focus,
+                active_doc_ids=req.active_doc_ids,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=f"启动深度尽调失败：{exc}") from exc
+
+    @app.post("/api/research/resume")
+    def resume_deep_research(req: ResearchResumeRequest) -> dict[str, Any]:
+        dr: DeepResearchOrchestrator | None = runtime.get("research_orchestrator")
+        if dr is None:
+            raise HTTPException(status_code=503, detail="Deep Research 引擎尚未初始化。")
+        try:
+            return dr.resume_research(
+                req.thread_id,
+                approved_tasks=req.approved_tasks,
+                custom_instructions=req.custom_instructions,
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=f"恢复并行尽调失败：{exc}") from exc
+
+    @app.get("/api/research/{thread_id}")
+    def get_deep_research(thread_id: str) -> dict[str, Any]:
+        dr: DeepResearchOrchestrator | None = runtime.get("research_orchestrator")
+        if dr is None:
+            raise HTTPException(status_code=503, detail="Deep Research 引擎尚未初始化。")
+        res = dr.get_research_result(thread_id)
+        if not res:
+            raise HTTPException(status_code=404, detail=f"未找到尽调任务 {thread_id}")
+        return res
+
     @app.post("/api/query")
     def query_agent(req: QueryRequest) -> dict[str, Any]:
         orch: CompanyAgentOrchestrator = runtime["orchestrator"]
         db: StateStore = runtime["state_store"]
         history_payload = [m.model_dump() for m in req.history[-8:]]
         try:
-            result = orch.invoke(req.question, history=history_payload, max_retries=req.max_retries)
+            invoke_kwargs: dict[str, Any] = {"history": history_payload, "max_retries": req.max_retries}
+            if req.active_doc_ids:
+                invoke_kwargs["active_doc_ids"] = req.active_doc_ids
+            result = orch.invoke(req.question, **invoke_kwargs)
             tool_tr = next((t for t in result.trace if t.get("node") == "execute_tools"), None)
             plan_tr = next((t for t in result.trace if t.get("node") == "understand_and_plan"), None)
             db.record_query_trace(
@@ -250,9 +388,10 @@ def create_app(
             final_qtype = "deep_decision"
             total_latency_ms = 0.0
             try:
-                for evt in orch.stream_events(
-                    req.question, history=history_payload, max_retries=req.max_retries
-                ):
+                stream_kwargs: dict[str, Any] = {"history": history_payload, "max_retries": req.max_retries}
+                if req.active_doc_ids:
+                    stream_kwargs["active_doc_ids"] = req.active_doc_ids
+                for evt in orch.stream_events(req.question, **stream_kwargs):
                     if evt.get("event") == "node_complete":
                         node = evt.get("node")
                         tr = evt.get("trace") or {}

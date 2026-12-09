@@ -3,8 +3,8 @@
 > 最后更新：2026-12-08
 
 ## 1. 当前总体状态
-- **当前阶段**：**V1（Phase 1–5）+ V2 Phase 6（SQLite WAL 持久化、线程安全并发工具与反馈可观测性闭环）已全部验收通过！** 即将进入 **Phase 7（可信动态 PDF 入库 BYOD + 反投毒跨源财务对账）**。
-- **核心量化里程碑**：全仓 **32 项 `pytest` 零警告通过**；端到端三系统消融评测综合准确率 **62.5% → 100.0%**（跨源多跳 **0% → 100%**）；5 源并发工具阶段耗时 **4,573ms → 3,432ms（-25.0%，1.33x）**。
+- **当前阶段**：**V1（Phase 1–5）+ V2 全量三阶段（Phase 6 持久化/并发 + Phase 7 可信 BYOD 防投毒 + Phase 8 Deep Research 多专家并行尽调与 HITL）已 100% 完成并全部验收通过！**
+- **核心量化里程碑**：全仓 **39 项 `pytest` 零警告通过**；端到端三系统消融准确率 **62.5% → 100.0%**；Phase 7 10 组红队 **篡改检出率 100% / 注入拦截率 100% / 误报率 0%**；Phase 8 LangGraph `Send` 4 专家并行 + 反方风控 Critic **~27.8s** 产出 5,200+ 字带交互图表的自包含尽调报告。
 
 ## 2. 分阶段路线图与进度
 
@@ -16,8 +16,8 @@
 | **Phase 4** | LangGraph Agentic RAG 编排（Planner / Router / CRAG 反思重试 / AST 沙箱 / STAR-V 可溯源合成） | **已验收通过** | `src/company_agent/agent/*`、`scripts/demo_phase4_agent.py`（5 源多跳联调通过）、`knowledge/04_*.md`、`tests/test_phase4_agent.py`（22/22 passed） |
 | **Phase 5** | 端到端 3 系统量化消融评测 + FastAPI SSE 后端 + Streamlit 双页工作台 + 简历/面试材料沉淀 | **已验收通过** | `src/company_agent/eval/*`、`src/company_agent/api/*`、`app/*`、`phase5_e2e_benchmark.md`、`knowledge/05_*.md`、`README.md` |
 | **Phase 6** | V2 底座：SQLite WAL 会话/反馈/监控持久化 + 单卡 GPU 锁并发工具执行 + 串行 vs 并发实测压测 | **已验收通过** | `src/company_agent/storage/sqlite_store.py`、`scripts/benchmark_phase6_parallel.py`、`phase6_parallel_benchmark.md`、`knowledge/06_*.md`、`tests/test_phase6_storage_parallel.py` |
-| **Phase 7** | V2 核心：可信 BYOD 动态 PDF 入库（PyMuPDF+pdfplumber 表格感知）+ DuckDB 跨源财务对账防投毒 + 间接提示词注入防御 + 10 题红队评测 | **待启动（下一步）** | `src/company_agent/ingestion/*`、`user_uploaded_docs` 隔离库、防投毒红队评测报告 |
-| **Phase 8** | V2 压轴：Deep Research 多专家并行尽调（LangGraph Send + HITL `interrupt()`）+ 反方矛盾审计 Critic + 自包含 HTML/MD 报告导出 | **规划已锁定** | `src/company_agent/research/*`、Deep Research 工作台、Single vs Multi-Agent 量化评测 |
+| **Phase 7** | V2 核心：可信 BYOD 动态 PDF 入库（PyMuPDF+pdfplumber 表格感知）+ DuckDB 跨源财务对账防投毒 + 间接提示词注入防御 + 10 题红队评测 | **已验收通过** | `src/company_agent/ingestion/*`、`app/app_pages/documents.py`、`phase7_security_redteam_report.md`、`knowledge/07_*.md`、`tests/test_phase7_byod_security.py` |
+| **Phase 8** | V2 压轴：Deep Research 多专家并行尽调（LangGraph Send + HITL `interrupt()`）+ 反方矛盾审计 Critic + 自包含 HTML/MD 报告导出 | **已验收通过** | `src/company_agent/research/*`、`app/app_pages/research.py`、`phase8_deep_research_benchmark.md`、`knowledge/08_*.md`、`tests/test_phase8_deep_research.py` |
 
 ## 3. Phase 1 已完成资产核对清单
 - [x] 选择性清理广告（2 个文件）与无关回归残留包（12 个 zip），完整保留版权声明与数据来源文件

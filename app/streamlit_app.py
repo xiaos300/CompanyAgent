@@ -23,6 +23,8 @@ if "chats" not in st.session_state:
     st.session_state.chat_id = initial_chat_id
 if "selected_stock_code" not in st.session_state:
     st.session_state.selected_stock_code = "300496"
+if "active_doc_ids" not in st.session_state:
+    st.session_state.active_doc_ids = []
 
 chat_page = st.Page(
     "app_pages/chat.py",
@@ -45,6 +47,26 @@ panorama_page = st.Page(
         "总部办公空间布局，并支持一键跳转对话深挖。"
     ),
 )
+documents_page = st.Page(
+    "app_pages/documents.py",
+    title="可信文档库",
+    icon=":material/verified_user:",
+    url_path="documents",
+    help=(
+        "上传任意企业年报或券商研报 PDF：自动执行表格感知与货币单位继承解析、"
+        "949列权威财务面板交叉对账防篡改、间接提示词注入拦截与物理隔离向量入库。"
+    ),
+)
+research_page = st.Page(
+    "app_pages/research.py",
+    title="深度尽调",
+    icon=":material/science:",
+    url_path="research",
+    help=(
+        "Deep Research 多专家并行尽调工作台：LangGraph interrupt() 大纲审核、"
+        "Send API 4专家并行取证、反方风控矛盾审计与自包含交互式 HTML/Markdown 成品报告导出。"
+    ),
+)
 
-page = st.navigation([chat_page, panorama_page], position="top")
+page = st.navigation([chat_page, panorama_page, documents_page, research_page], position="top")
 page.run()
